@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Admina — ShowClub App</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--gold:#c59a69;--bg:#0a0a0f;--card:#13131a;--border:#2a2a35;--text:#ffffff;--muted:#9a9a9a;--success:#4ade80;--danger:#f87171;--warning:#fbbf24;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+.sidebar{width:220px;flex-shrink:0;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:100vh;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+.sidebar-logo{padding:1.5rem 1.2rem 1rem;border-bottom:1px solid var(--border);}
+.sidebar-logo .club-name{font-size:1rem;font-weight:800;color:var(--gold);margin-top:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-logo .club-city{font-size:.7rem;color:var(--muted);}
+.sidebar-logo img{height:1.8rem;filter:brightness(10);margin-bottom:.3rem;}
+.nav-section{padding:.8rem 0;border-bottom:1px solid var(--border);}
+.nav-section-label{font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:.2rem 1.2rem .5rem;}
+.nav-item{display:flex;align-items:center;gap:.7rem;padding:.65rem 1.2rem;cursor:pointer;color:var(--muted);font-size:.88rem;font-weight:500;transition:all .15s;border-left:3px solid transparent;text-decoration:none;}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--text);}
+.nav-item.active{background:rgba(197,154,105,.1);color:var(--gold);border-left-color:var(--gold);}
+.nav-item i{width:16px;text-align:center;font-size:.9rem;}
+.sidebar-bottom{margin-top:auto;padding:1rem 1.2rem;border-top:1px solid var(--border);}
+.sidebar-version{font-size:.65rem;color:var(--muted);}
+.main{margin-left:220px;flex:1;padding:2rem;min-height:100vh;}
+.page-title{font-size:1.4rem;font-weight:800;margin-bottom:.3rem;}
+.page-sub{color:var(--muted);font-size:.85rem;margin-bottom:2rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.2rem;}
+.card h3{font-size:.9rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;}
+.card h3 i{color:var(--gold);font-size:.85rem;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;}
+.stat-val{font-size:2rem;font-weight:800;line-height:1;}
+.stat-label{font-size:.72rem;color:var(--muted);margin:.3rem 0;}
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;padding:.6rem .8rem;text-align:left;border-bottom:1px solid var(--border);}
+.data-table td{padding:.75rem .8rem;font-size:.85rem;border-bottom:1px solid var(--border);}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:rgba(255,255,255,.02);}
+.avatar{width:36px;height:36px;border-radius:50%;background:rgba(197,154,105,.2);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--gold);flex-shrink:0;overflow:hidden;}
+.avatar img{width:100%;height:100%;object-fit:cover;}
+.badge{font-size:.65rem;padding:.2rem .55rem;border-radius:20px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:.3rem;}
+.badge-green{background:rgba(74,222,128,.12);color:var(--success);}
+.badge-red{background:rgba(248,113,113,.12);color:var(--danger);}
+.badge-yellow{background:rgba(251,191,36,.12);color:var(--warning);}
+.badge-gray{background:rgba(255,255,255,.08);color:var(--muted);}
+.badge-blue{background:rgba(96,165,250,.12);color:#60a5fa;}
+.badge-purple{background:rgba(167,139,250,.12);color:#a78bfa;}
+.badge-gold{background:rgba(197,154,105,.15);color:var(--gold);}
+.tog{width:40px;height:22px;border-radius:11px;background:var(--border);position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0;}
+.tog.on{background:var(--gold);}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;}
+.tog.on::after{transform:translateX(18px);}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.35rem;}
+.field input,.field select,.field textarea{width:100%;background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.7rem .9rem;color:var(--text);font-size:.9rem;font-family:inherit;outline:none;transition:border-color .2s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);}
+.field input::placeholder,.field textarea::placeholder{color:#444;}
+.field select option{background:#1a1a24;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.field-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;}
+.color-row{display:flex;align-items:center;gap:.7rem;}
+.cp{width:40px;height:40px;border-radius:8px;border:1.5px solid var(--border);cursor:pointer;flex-shrink:0;overflow:hidden;position:relative;}
+.cp input[type="color"]{position:absolute;inset:-4px;width:calc(100%+8px);height:calc(100%+8px);border:none;cursor:pointer;opacity:0;}
+.cv{flex:1;background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.7rem .9rem;color:var(--text);font-size:.9rem;font-family:inherit;outline:none;}
+.btn-gold{background:var(--gold);color:#000;border:none;border-radius:10px;padding:.7rem 1.4rem;font-size:.9rem;font-weight:700;cursor:pointer;transition:opacity .2s;display:inline-flex;align-items:center;gap:.4rem;}
+.btn-gold:hover{opacity:.9;}
+.btn-outline{background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:10px;padding:.7rem 1.4rem;font-size:.9rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;}
+.btn-outline:hover{border-color:#555;color:var(--text);}
+.btn-danger{background:rgba(248,113,113,.15);color:var(--danger);border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:.7rem 1.4rem;font-size:.9rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;}
+.btn-sm{padding:.3rem .6rem;font-size:.72rem;}
+.btn-row{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem;}
+.logo-drop{border:2px dashed var(--border);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;position:relative;transition:border-color .2s;}
+.logo-drop:hover{border-color:var(--gold);}
+.logo-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.logo-drop i{font-size:1.5rem;color:var(--muted);display:block;margin-bottom:.4rem;}
+.logo-drop p{font-size:.8rem;color:var(--muted);}
+.logo-current{max-height:50px;display:block;margin:.7rem auto 0;filter:brightness(10);}
+.section{display:none;}
+.section.active{display:block;}
+.pin-row{display:flex;gap:.5rem;}
+.pin-d{width:48px;height:54px;background:#1a1a24;border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-size:1.5rem;font-weight:800;text-align:center;outline:none;font-family:inherit;}
+.pin-d:focus{border-color:var(--gold);}
+.activity-item{display:flex;gap:.8rem;padding:.6rem 0;border-bottom:1px solid var(--border);}
+.activity-item:last-child{border-bottom:none;}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.35rem;}
+.act-text{font-size:.82rem;color:#ddd;line-height:1.4;}
+.act-time{font-size:.68rem;color:var(--muted);margin-top:.1rem;}
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:70px;}
+.bar{flex:1;border-radius:4px 4px 0 0;cursor:pointer;transition:opacity .15s;min-width:8px;}
+.bar:hover{opacity:.8;}
+.chart-labels{display:flex;gap:5px;margin-top:4px;}
+.chart-labels span{flex:1;text-align:center;font-size:.58rem;color:var(--muted);}
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2.5rem;width:340px;text-align:center;}
+.login-box .crown{font-size:2.5rem;margin-bottom:1rem;}
+.login-box h1{font-size:1.3rem;font-weight:800;margin-bottom:.3rem;}
+.login-box p{color:var(--muted);font-size:.82rem;margin-bottom:2rem;}
+.login-pin-row{display:flex;gap:.6rem;justify-content:center;margin-bottom:1.5rem;}
+.login-pin-d{width:54px;height:62px;background:#1a1a24;border:1.5px solid var(--border);border-radius:14px;color:var(--text);font-size:2rem;font-weight:800;text-align:center;outline:none;font-family:inherit;}
+.login-pin-d:focus{border-color:var(--gold);}
+#login-error{color:var(--danger);font-size:.8rem;margin-top:-.8rem;margin-bottom:1rem;display:none;}
+.notice{background:rgba(197,154,105,.07);border:1px solid rgba(197,154,105,.2);border-radius:10px;padding:.7rem 1rem;font-size:.8rem;color:#ccc;line-height:1.5;margin-bottom:1rem;}
+.notice i{color:var(--gold);margin-right:.3rem;}
+.day-card{background:#1a1a24;border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:.7rem;}
+.day-field-label{display:block;font-size:.65rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.25rem;}
+.day-input{width:100%;background:#0f0f18;border:1px solid var(--border);border-radius:8px;padding:.5rem .7rem;color:#fff;font-size:.85rem;font-family:inherit;outline:none;}
+.day-input:focus{border-color:var(--gold);}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;padding:2rem;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+.modal-header h2{font-size:1.1rem;font-weight:800;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:.2rem;}
+.modal-close:hover{color:#fff;}
+.user-profile-header{display:flex;align-items:center;gap:1.2rem;padding:1rem;background:#1a1a24;border-radius:14px;margin-bottom:1.2rem;}
+.social-link{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--muted);text-decoration:none;padding:.3rem .6rem;border:1px solid var(--border);border-radius:8px;margin:.2rem;}
+.social-link:hover{color:#fff;border-color:#555;}
+.discount-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:1.2rem;}
+.discount-card-admin{background:#1a1a24;border:1px solid var(--border);border-radius:14px;overflow:hidden;position:relative;}
+.discount-card-admin .dc-img{height:140px;background:center/cover;position:relative;}
+.discount-card-admin .dc-img-placeholder{height:140px;background:rgba(197,154,105,.05);display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:rgba(197,154,105,.2);}
+.discount-card-admin .dc-featured{position:absolute;top:.5rem;left:.5rem;}
+.discount-card-admin .dc-body{padding:1rem;}
+.discount-card-admin .dc-name{font-size:.95rem;font-weight:700;margin-bottom:.2rem;}
+.discount-card-admin .dc-price{font-size:1.1rem;font-weight:800;color:var(--gold);}
+.discount-card-admin .dc-desc{font-size:.78rem;color:var(--muted);margin:.3rem 0;}
+.discount-card-admin .dc-meta{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;}
+.discount-card-admin .dc-actions{display:flex;gap:.5rem;padding:.8rem 1rem;border-top:1px solid var(--border);background:rgba(0,0,0,.2);}
+.img-drop{border:2px dashed var(--border);border-radius:12px;padding:1.2rem;text-align:center;cursor:pointer;position:relative;transition:border-color .2s;overflow:hidden;}
+.img-drop:hover{border-color:var(--gold);}
+.img-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.img-drop i{font-size:1.5rem;color:var(--muted);display:block;margin-bottom:.3rem;}
+.img-drop p{font-size:.78rem;color:var(--muted);}
+.img-preview{width:100%;height:120px;object-fit:cover;border-radius:8px;margin-top:.5rem;display:none;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:900px){
+  .sidebar{width:60px;}
+  .sidebar .club-name,.sidebar .club-city,.nav-section-label,.nav-item span,.sidebar-version{display:none;}
+  .nav-item{padding:.65rem;justify-content:center;}
+  .main{margin-left:60px;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="crown">👑</div>
+    <h1>Panel Admina</h1>
+    <p>Wpisz PIN administratora aby kontynuować</p>
+    <div class="login-pin-row">
+      <input class="login-pin-d" id="lp0" type="password" inputmode="numeric" maxlength="1" oninput="loginPin(this,0)">
+      <input class="login-pin-d" id="lp1" type="password" inputmode="numeric" maxlength="1" oninput="loginPin(this,1)">
+      <input class="login-pin-d" id="lp2" type="password" inputmode="numeric" maxlength="1" oninput="loginPin(this,2)">
+      <input class="login-pin-d" id="lp3" type="password" inputmode="numeric" maxlength="1" oninput="loginPin(this,3)">
+    </div>
+    <div id="login-error">Nieprawidłowy PIN. Spróbuj ponownie.</div>
+    <button class="btn-gold" style="width:100%;justify-content:center" onclick="checkPin()">Zaloguj się</button>
+    <div style="margin-top:1rem"><a href="/" style="color:var(--muted);font-size:.78rem;text-decoration:none">← Wróć do aplikacji</a></div>
+  </div>
+</div>
+
+<!-- MODAL UŻYTKOWNIKA -->
+<div id="user-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeUserModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-user" style="color:var(--gold);margin-right:.4rem"></i> Szczegóły użytkownika</h2>
+      <button class="modal-close" onclick="closeUserModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="modal-content"><div style="text-align:center;padding:2rem;color:var(--muted)"><i class="fas fa-spinner fa-spin"></i></div></div>
+  </div>
+</div>
+
+<!-- MODAL ZNIŻKI -->
+<div id="discount-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeDiscountModal()">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <h2 id="dm-title"><i class="fas fa-tags" style="color:var(--gold);margin-right:.4rem"></i> Nowa zniżka</h2>
+      <button class="modal-close" onclick="closeDiscountModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div>
+      <div class="field">
+        <label>Zdjęcie zniżki</label>
+        <div class="img-drop">
+          <input type="file" accept="image/*" onchange="previewDiscountImg(this)" id="discount-img-input">
+          <i class="fas fa-image"></i>
+          <p>Kliknij lub przeciągnij zdjęcie</p>
+        </div>
+        <img id="discount-img-preview" class="img-preview" src="" alt="">
+      </div>
+      <div class="field"><label>Nazwa zniżki *</label><input id="dm-name" type="text" placeholder="np. Aperol Spritz"></div>
+      <div class="field"><label>Opis</label><textarea id="dm-desc" rows="2" placeholder="np. Idealny na letni wieczór" style="resize:vertical"></textarea></div>
+      <div class="field-row">
+        <div class="field"><label>Cena promo</label><input id="dm-price" type="text" placeholder="np. 20,00 zł"></div>
+        <div class="field"><label>Limit użyć / os.</label><input id="dm-limit" type="number" value="1" min="1"></div>
+      </div>
+      <!-- NOWE: minuty vouchera + punkty -->
+      <div class="field-row">
+        <div class="field">
+          <label>Czas ważności vouchera (minuty)
+            <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)"> — puste = globalne</span>
+          </label>
+          <input id="dm-voucher-minutes" type="number" min="1" max="1440" placeholder="np. 30">
+        </div>
+        <div class="field">
+          <label>Punkty za realizację
+            <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)"> — puste = globalne</span>
+          </label>
+          <input id="dm-points-reward" type="number" min="0" max="9999" placeholder="np. 10">
+        </div>
+      </div>
+      <!-- Daty ważności oferty -->
+      <div class="field-row">
+        <div class="field"><label>Oferta ważna od</label><input id="dm-from" type="datetime-local"></div>
+        <div class="field"><label>Oferta ważna do</label><input id="dm-to" type="datetime-local"></div>
+      </div>
+      <div style="display:flex;gap:2rem;margin-bottom:1rem">
+        <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.88rem">
+          <button class="tog" id="dm-active" onclick="this.classList.toggle('on')"></button>
+          Aktywna
+        </label>
+        <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.88rem">
+          <button class="tog" id="dm-featured" onclick="this.classList.toggle('on')"></button>
+          <span><i class="fas fa-star" style="color:var(--gold);font-size:.75rem"></i> Wyróżnij na stronie głównej</span>
+        </label>
+      </div>
+      <div class="notice"><i class="fas fa-info-circle"></i> Wyróżniona zniżka pojawi się na stronie głównej aplikacji mobilnej jako baner.</div>
+      <div id="dm-error" style="display:none;color:var(--danger);font-size:.82rem;margin-bottom:.8rem"></div>
+      <div class="btn-row">
+        <button class="btn-gold" id="dm-save-btn" onclick="saveDiscount()"><i class="fas fa-save"></i> Zapisz zniżkę</button>
+        <button class="btn-outline" onclick="closeDiscountModal()">Anuluj</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <img id="sb-logo" src="" onerror="this.style.display='none'">
+    <div class="club-name" id="sb-name">ShowClub™</div>
+    <div class="club-city" id="sb-city">Panel Administracyjny</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Główne</div>
+    <a class="nav-item active" onclick="showSection('dashboard')"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+    <a class="nav-item" onclick="showSection('entries')"><i class="fas fa-ticket"></i><span>Wejściówki</span></a>
+    <a class="nav-item" onclick="showSection('users')"><i class="fas fa-users"></i><span>Użytkownicy</span></a>
+    <a class="nav-item" onclick="showSection('promos')"><i class="fas fa-tags"></i><span>Zniżki</span></a>
+    <a class="nav-item" onclick="showSection('livepromo')"><i class="fas fa-bolt"></i><span>Live Promo</span></a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Konfiguracja</div>
+    <a class="nav-item" onclick="showSection('club')"><i class="fas fa-building"></i><span>Dane klubu</span></a>
+    <a class="nav-item" onclick="showSection('appearance')"><i class="fas fa-palette"></i><span>Wygląd</span></a>
+    <a class="nav-item" onclick="showSection('features')"><i class="fas fa-sliders"></i><span>Funkcje</span></a>
+    <a class="nav-item" onclick="showSection('onas')"><i class="fas fa-file-lines"></i><span>O klubie</span></a>
+    <a class="nav-item" onclick="showSection('security')"><i class="fas fa-shield-halved"></i><span>Bezpieczeństwo</span></a>
+  </div>
+  <div class="sidebar-bottom">
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem">
+      <div style="width:28px;height:28px;border-radius:50%;background:rgba(197,154,105,.2);display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:var(--gold)">AD</div>
+      <span style="font-size:.8rem;font-weight:600">Admin</span>
+    </div>
+    <a href="/" style="display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.78rem;text-decoration:none;margin-bottom:.5rem"><i class="fas fa-arrow-left"></i><span>Wróć do aplikacji</span></a>
+    <a href="/door.html" target="_blank" style="display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.78rem;text-decoration:none;margin-bottom:.5rem"><i class="fas fa-door-open"></i><span>Panel selekcjonera</span></a>
+    <a href="/barman.html" target="_blank" style="display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.78rem;text-decoration:none;margin-bottom:.5rem"><i class="fas fa-cocktail"></i><span>Panel barmana</span></a>
+    <div class="sidebar-version">ShowClub App v1.0</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="sec-dashboard" class="section active">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub" id="dash-sub">Witaj z powrotem!</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val" id="ds-total">—</div><div class="stat-label">Wejściówek łącznie</div></div>
+      <div class="stat-card"><div class="stat-val" id="ds-pending">—</div><div class="stat-label">Nieaktywnych</div></div>
+      <div class="stat-card"><div class="stat-val" id="ds-active" style="color:var(--success)">—</div><div class="stat-label">Aktywnych teraz</div></div>
+      <div class="stat-card"><div class="stat-val" id="ds-admitted" style="color:#60a5fa">—</div><div class="stat-label">Wpuszczonych</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.2rem">
+      <div class="card">
+        <h3><i class="fas fa-chart-bar"></i> Wejściówki — ostatnie 7 dni</h3>
+        <div class="bar-chart" id="bar-main"></div>
+        <div class="chart-labels" id="bar-main-labels"></div>
+      </div>
+      <div class="card">
+        <h3><i class="fas fa-bolt"></i> Ostatnia aktywność</h3>
+        <div id="dash-activity"><div style="color:var(--muted);font-size:.82rem;text-align:center;padding:1rem"><i class="fas fa-spinner fa-spin"></i></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEJŚCIÓWKI -->
+  <div id="sec-entries" class="section">
+    <div class="page-title">Wejściówki</div>
+    <div class="page-sub">Lista wszystkich pobranych i aktywowanych wejściówek.</div>
+    <div style="display:flex;gap:.8rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center">
+      <input id="tickets-search" placeholder="Szukaj po imieniu lub emailu..." oninput="filterTickets()"
+        style="flex:1;min-width:200px;background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.65rem .9rem;color:#fff;font-size:.88rem;font-family:inherit;outline:none">
+      <select id="tickets-filter" onchange="filterTickets()"
+        style="background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.65rem .9rem;color:#fff;font-size:.88rem;font-family:inherit;outline:none">
+        <option value="all">Wszystkie</option>
+        <option value="pending">Nieaktywne</option>
+        <option value="active">Aktywne</option>
+        <option value="expired">Wygasłe</option>
+        <option value="admitted">Wpuszczone</option>
+      </select>
+      <a href="/api/tickets/csv" class="btn-gold" style="text-decoration:none"><i class="fas fa-download"></i> Eksport CSV</a>
+      <button class="btn-outline" onclick="loadTickets()"><i class="fas fa-rotate-right"></i> Odśwież</button>
+    </div>
+    <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.2rem">
+      <div class="stat-card"><div class="stat-val" id="st-total">—</div><div class="stat-label">Wszystkich</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-pending">—</div><div class="stat-label">Nieaktywnych</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-active" style="color:var(--success)">—</div><div class="stat-label">Aktywnych</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-admitted" style="color:#60a5fa">—</div><div class="stat-label">Wpuszczonych</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Imię</th><th>Email</th><th>Telefon</th><th>Pobrano</th><th>Aktywowano</th><th>Wpuszczono</th><th>Status</th><th>Akcje</th></tr></thead>
+          <tbody id="tickets-body"><tr><td colspan="9" style="text-align:center;color:var(--muted);padding:2rem"><i class="fas fa-spinner fa-spin"></i> Ładowanie...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="tickets-empty" style="display:none;text-align:center;padding:3rem;color:var(--muted)">
+      <i class="fas fa-ticket" style="font-size:2.5rem;margin-bottom:1rem;display:block;opacity:.3"></i>
+      <p>Brak wejściówek spełniających kryteria.</p>
+    </div>
+  </div>
+
+  <!-- UŻYTKOWNICY -->
+  <div id="sec-users" class="section">
+    <div class="page-title">Użytkownicy</div>
+    <div class="page-sub">Lista zarejestrowanych członków klubu.</div>
+    <div style="display:flex;gap:.8rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center">
+      <input id="users-search" placeholder="Szukaj po imieniu lub emailu..." oninput="filterUsers()"
+        style="flex:1;min-width:200px;background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.65rem .9rem;color:#fff;font-size:.88rem;font-family:inherit;outline:none">
+      <select id="users-filter" onchange="filterUsers()"
+        style="background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.65rem .9rem;color:#fff;font-size:.88rem;font-family:inherit;outline:none">
+        <option value="all">Wszyscy</option>
+        <option value="photo">Ze zdjęciem</option>
+        <option value="social">Z social media</option>
+        <option value="phone">Z telefonem</option>
+      </select>
+      <button class="btn-outline" onclick="loadUsers()"><i class="fas fa-rotate-right"></i> Odśwież</button>
+    </div>
+    <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.2rem">
+      <div class="stat-card"><div class="stat-val" id="us-total">—</div><div class="stat-label">Użytkowników</div></div>
+      <div class="stat-card"><div class="stat-val" id="us-photo" style="color:var(--gold)">—</div><div class="stat-label">Ze zdjęciem</div></div>
+      <div class="stat-card"><div class="stat-val" id="us-phone" style="color:var(--success)">—</div><div class="stat-label">Z telefonem</div></div>
+      <div class="stat-card"><div class="stat-val" id="us-social" style="color:#a78bfa">—</div><div class="stat-label">Z social media</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>Użytkownik</th><th>Email</th><th>Status</th><th>Punkty</th><th>Telefon</th><th>Zniżek</th><th>Wejściówek</th><th>Ostatnia wizyta</th><th>Akcje</th></tr></thead>
+          <tbody id="users-body"><tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem"><i class="fas fa-spinner fa-spin"></i> Ładowanie...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="users-empty" style="display:none;text-align:center;padding:3rem;color:var(--muted)">
+      <i class="fas fa-users" style="font-size:2.5rem;margin-bottom:1rem;display:block;opacity:.3"></i>
+      <p>Brak użytkowników spełniających kryteria.</p>
+    </div>
+  </div>
+
+  <!-- ZNIŻKI -->
+  <div id="sec-promos" class="section">
+    <div class="page-title">Zniżki na barze</div>
+    <div class="page-sub">Zarządzaj promocjami dla członków klubu.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:.8rem">
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin:0;flex:1;min-width:400px">
+        <div class="stat-card"><div class="stat-val" id="pr-total">—</div><div class="stat-label">Wszystkich</div></div>
+        <div class="stat-card"><div class="stat-val" id="pr-active" style="color:var(--success)">—</div><div class="stat-label">Aktywnych</div></div>
+        <div class="stat-card"><div class="stat-val" id="pr-featured" style="color:var(--gold)">—</div><div class="stat-label">Wyróżnionych</div></div>
+        <div class="stat-card"><div class="stat-val" id="pr-uses" style="color:#60a5fa">—</div><div class="stat-label">Użyto łącznie</div></div>
+      </div>
+      <button class="btn-gold" onclick="openDiscountModal()"><i class="fas fa-plus"></i> Dodaj zniżkę</button>
+    </div>
+    <div id="promos-loading" style="text-align:center;padding:2rem;color:var(--muted)"><i class="fas fa-spinner fa-spin"></i> Ładowanie...</div>
+    <div class="discount-grid" id="promos-grid"></div>
+    <div id="promos-empty" style="display:none;text-align:center;padding:3rem;color:var(--muted)">
+      <i class="fas fa-tags" style="font-size:2.5rem;margin-bottom:1rem;display:block;opacity:.3"></i>
+      <p>Brak zniżek. Kliknij "Dodaj zniżkę" aby dodać pierwszą.</p>
+    </div>
+  </div>
+
+  <!-- DANE KLUBU -->
+  <div id="sec-club" class="section">
+    <div class="page-title">Dane klubu</div>
+    <div class="page-sub">Informacje widoczne w aplikacji.</div>
+    <div class="card">
+      <h3><i class="fas fa-building"></i> Podstawowe informacje</h3>
+      <div class="field"><label>Nazwa klubu</label><input id="s-clubName" type="text"></div>
+      <div class="field"><label>Tagline</label><input id="s-clubTagline" type="text"></div>
+      <div class="field-row">
+        <div class="field"><label>Miasto</label><input id="s-clubCity" type="text"></div>
+        <div class="field"><label>Minimalny wiek</label>
+          <select id="s-minAge"><option value="18">18 lat</option><option value="21">21 lat</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Adres</label><input id="s-clubAddress" type="text"></div>
+      <div class="field-row">
+        <div class="field"><label>Telefon</label><input id="s-clubPhone" type="tel"></div>
+        <div class="field"><label>E-mail</label><input id="s-clubEmail" type="email"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-link"></i> Linki zewnętrzne</h3>
+      <div class="field"><label>URL rezerwacji</label><input id="s-reservationUrl" type="url"></div>
+      <div class="field"><label>Facebook</label><input id="s-facebookUrl" type="url"></div>
+      <div class="field"><label>Instagram</label><input id="s-instagramUrl" type="url"></div>
+    </div>
+    <div class="btn-row"><button class="btn-gold" onclick="saveSection('club')"><i class="fas fa-save"></i> Zapisz zmiany</button></div>
+    <div id="club-saved" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> Zapisano!</div>
+  </div>
+
+  <!-- WYGLĄD -->
+  <div id="sec-appearance" class="section">
+    <div class="page-title">Wygląd aplikacji</div>
+    <div class="page-sub">Logo, zdjęcia i kolory.</div>
+    <div class="card">
+      <h3><i class="fas fa-image"></i> Logo i zdjęcie hero</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div>
+          <div class="logo-drop"><input type="file" accept=".svg,.png,.jpg,.webp" onchange="uploadFile(this,'logo')"><i class="fas fa-cloud-upload-alt"></i><p>Kliknij lub przeciągnij logo</p></div>
+          <img id="s-logoPreview" class="logo-current" src="" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <div class="logo-drop"><input type="file" accept=".jpg,.jpeg,.png,.webp" onchange="uploadFile(this,'hero')"><i class="fas fa-panorama"></i><p>Kliknij lub przeciągnij zdjęcie hero</p></div>
+          <div id="s-heroPreview" style="margin-top:.7rem;height:60px;border-radius:8px;background:center/cover;display:none"></div>
+        </div>
+      </div>
+      <div class="notice" style="margin-top:1rem"><i class="fas fa-info-circle"></i>Po wgraniu plików odśwież aplikację aby zobaczyć zmiany.</div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-palette"></i> Kolory</h3>
+      <div class="field"><label>Kolor główny (akcent / złoto)</label><div class="color-row"><div class="cp" id="acp-gold"><input type="color" oninput="updateAdminColor('gold',this.value)"></div><input class="cv" id="acv-gold" oninput="updateAdminColorText('gold',this.value)" maxlength="7"></div></div>
+      <div class="field"><label>Kolor tła aplikacji</label><div class="color-row"><div class="cp" id="acp-bg"><input type="color" oninput="updateAdminColor('bg',this.value)"></div><input class="cv" id="acv-bg" oninput="updateAdminColorText('bg',this.value)" maxlength="7"></div></div>
+      <div class="field"><label>Kolor kart / elementów</label><div class="color-row"><div class="cp" id="acp-card"><input type="color" oninput="updateAdminColor('card',this.value)"></div><input class="cv" id="acv-card" oninput="updateAdminColorText('card',this.value)" maxlength="7"></div></div>
+      <div class="field"><label>Kolor nagłówków nawigacji <span style="font-size:.65rem;color:var(--muted);text-transform:none;letter-spacing:0">(pasek menu w aplikacji mobilnej)</span></label><div class="color-row"><div class="cp" id="acp-header"><input type="color" oninput="updateAdminColor('header',this.value)"></div><input class="cv" id="acv-header" oninput="updateAdminColorText('header',this.value)" maxlength="7"><button class="btn-outline btn-sm" style="margin-left:.5rem;white-space:nowrap" onclick="clearHeaderColor()">Domyślny</button></div></div>
+      <div style="margin-top:.5rem">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:.5rem">Gotowe palety:</div>
+        <button class="btn-outline btn-sm" style="margin:.2rem;background:#c59a69;color:#000;border-color:#c59a69" onclick="applyAdminPalette('#c59a69','#000','#1c1c1e','#111111')">Złoto</button>
+        <button class="btn-outline btn-sm" style="margin:.2rem;background:#e63946;color:#fff;border-color:#e63946" onclick="applyAdminPalette('#e63946','#0d0d0d','#1a1a1a','#0d0d0d')">Czerwień</button>
+        <button class="btn-outline btn-sm" style="margin:.2rem;background:#7c3aed;color:#fff;border-color:#7c3aed" onclick="applyAdminPalette('#7c3aed','#09090f','#16162a','#09090f')">Fiolet</button>
+        <button class="btn-outline btn-sm" style="margin:.2rem;background:#0ea5e9;color:#fff;border-color:#0ea5e9" onclick="applyAdminPalette('#0ea5e9','#020917','#0f1929','#020917')">Błękit</button>
+        <button class="btn-outline btn-sm" style="margin:.2rem;background:#10b981;color:#fff;border-color:#10b981" onclick="applyAdminPalette('#10b981','#011208','#0d1f18','#011208')">Zieleń</button>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn-gold" onclick="saveSection('appearance')"><i class="fas fa-save"></i> Zapisz wygląd</button></div>
+    <div id="appearance-saved" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> Zapisano!</div>
+  </div>
+
+  <!-- FUNKCJE -->
+  <div id="sec-features" class="section">
+    <div class="page-title">Funkcje aplikacji</div>
+    <div class="page-sub">Włącz funkcje i skonfiguruj parametry.</div>
+    <div class="card">
+      <h3><i class="fas fa-sliders"></i> Dostępne funkcje</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--border)">
+        <div><div style="font-size:.9rem;font-weight:600">Darmowe wejście</div><div style="font-size:.75rem;color:var(--muted)">Wejście bez kolejki wybrany dzień</div></div>
+        <button class="tog" id="f-entry" onclick="this.classList.toggle('on')"></button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--border)">
+        <div><div style="font-size:.9rem;font-weight:600">Zniżki na barze</div><div style="font-size:.75rem;color:var(--muted)">Promocje na drinki</div></div>
+        <button class="tog" id="f-bar" onclick="this.classList.toggle('on')"></button>
+      </div>
+      <div style="padding:.7rem 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+          <div><div style="font-size:.9rem;font-weight:600">Rezerwacja loży</div><div style="font-size:.75rem;color:var(--muted)">Przycisk otwiera link do rezerwacji</div></div>
+          <button class="tog" id="f-rez" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <input id="f-reservationUrl" type="url" placeholder="https://rezerwacje.twojklub.pl" style="width:100%;background:#0f0f18;border:1px solid var(--border);border-radius:8px;padding:.5rem .7rem;color:#fff;font-size:.82rem;font-family:inherit;outline:none">
+      </div>
+      <div style="padding:.7rem 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+          <div><div style="font-size:.9rem;font-weight:600">Wydarzenia</div><div style="font-size:.75rem;color:var(--muted)">Przycisk otwiera stronę z wydarzeniami</div></div>
+          <button class="tog" id="f-events" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <input id="f-eventsUrl" type="url" placeholder="https://facebook.com/twojklub/events" style="width:100%;background:#0f0f18;border:1px solid var(--border);border-radius:8px;padding:.5rem .7rem;color:#fff;font-size:.82rem;font-family:inherit;outline:none">
+      </div>
+      <div style="padding:.7rem 0">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+          <div><div style="font-size:.9rem;font-weight:600">Prezenty dla Ciebie</div><div style="font-size:.75rem;color:var(--muted)">Kafelek z niespodziankami dla gości</div></div>
+          <button class="tog" id="f-gifts" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem">
+          <input id="f-giftsTitle" type="text" placeholder="Prezenty dla Ciebie" style="background:#0f0f18;border:1px solid var(--border);border-radius:8px;padding:.5rem .7rem;color:#fff;font-size:.82rem;font-family:inherit;outline:none">
+          <input id="f-giftsDesc" type="text" placeholder="Zaglądaj — wrzucamy coś specjalnego." style="background:#0f0f18;border:1px solid var(--border);border-radius:8px;padding:.5rem .7rem;color:#fff;font-size:.82rem;font-family:inherit;outline:none">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-door-open"></i> Ustawienia wejściówek</h3>
+      <div class="field-row">
+        <div class="field"><label>Czas aktywności kodu (minuty)</label><input id="f-entryMinutes" type="number" min="1" max="60" value="10"></div>
+        <div class="field"><label>Limit dni między wejściówkami</label><input id="f-daysLimit" type="number" min="1" max="30" value="7"></div>
+      </div>
+    </div>
+    <!-- NOWE: globalne ustawienie vouchera -->
+    <div class="card">
+      <h3><i class="fas fa-clock"></i> Ustawienia voucherów zniżek</h3>
+      <div class="field">
+        <label>Domyślny czas ważności vouchera (minuty)</label>
+        <input id="f-voucherMinutes" type="number" min="1" max="1440" value="30" placeholder="30">
+      </div>
+      <p style="color:var(--muted);font-size:.78rem;margin-top:-.5rem;line-height:1.5">Każda zniżka może mieć własny czas — to jest wartość domyślna gdy nie ustawiono indywidualnie.</p>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-calendar-days"></i> Dni z wejściówkami</h3>
+      <p style="color:var(--muted);font-size:.82rem;margin-bottom:1.2rem;line-height:1.5">Dodaj konkretne dni lub cykliczne wydarzenia.</p>
+      <div id="entry-days-list" style="margin-bottom:1rem"></div>
+      <button onclick="addEntryDay()" style="width:100%;background:transparent;border:1.5px dashed var(--border);border-radius:12px;padding:.8rem;color:var(--muted);font-size:.88rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:all .2s" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
+        <i class="fas fa-plus"></i> Dodaj dzień
+      </button>
+    </div>
+    <!-- KONFIGURACJA PUNKTÓW -->
+    <div class="card">
+      <h3><i class="fas fa-star"></i> System punktów lojalnościowych</h3>
+      <p style="color:var(--muted);font-size:.78rem;margin-bottom:1rem;line-height:1.5">Punkty są naliczane przy każdym wejściu i skorzystaniu ze zniżki. Mnożnik zależy od statusu gościa.</p>
+      <div class="field-row">
+        <div class="field"><label>Punkty za wejście</label><input id="f-pointsEntry" type="number" min="0" value="10" placeholder="10"></div>
+        <div class="field"><label>Punkty za skorzystanie ze zniżki</label><input id="f-pointsDiscount" type="number" min="0" value="5" placeholder="5"></div>
+      </div>
+      <!-- Edytor poziomów -->
+      <div style="margin-top:.5rem">
+        <div style="font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem">Poziomy statusu i mnożniki punktów</div>
+        <div id="status-levels-editor"></div>
+        <button onclick="addStatusLevel()" style="width:100%;background:transparent;border:1.5px dashed var(--border);border-radius:10px;padding:.6rem;color:var(--muted);font-size:.82rem;cursor:pointer;margin-top:.4rem" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
+          <i class="fas fa-plus"></i> Dodaj poziom
+        </button>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn-gold" onclick="saveFeatures()"><i class="fas fa-save"></i> Zapisz wszystko</button></div>
+    <div id="features-saved" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> Zapisano!</div>
+  </div>
+
+  <!-- LIVE PROMO -->
+  <div id="sec-livepromo" class="section">
+    <div class="page-title">🔥 Live Promo</div>
+    <div class="page-sub">Wysyłaj promocje na żywo do gości obecnych na sali. Pojawią się natychmiast w ich aplikacji.</div>
+
+    <!-- Kto jest na sali -->
+    <div class="card" style="margin-bottom:1.2rem">
+      <h3><i class="fas fa-users"></i> Goście na sali teraz <span id="onsite-count" style="background:rgba(74,222,128,.15);color:var(--success);border-radius:20px;padding:.1rem .6rem;font-size:.8rem;margin-left:.5rem">—</span></h3>
+      <div id="onsite-list" style="color:var(--muted);font-size:.82rem">Ładowanie...</div>
+    </div>
+
+    <!-- Wyślij Live Promo -->
+    <div class="card">
+      <h3><i class="fas fa-paper-plane"></i> Wyślij promocję</h3>
+      <!-- Zdjęcie Live Promo -->
+      <div class="field">
+        <label>Zdjęcie (opcjonalnie)</label>
+        <div class="img-drop" id="lp-img-drop">
+          <input type="file" accept="image/*" onchange="previewLPImg(this)" id="lp-img-input">
+          <i class="fas fa-image"></i>
+          <p>Kliknij lub przeciągnij zdjęcie promocji</p>
+        </div>
+        <img id="lp-img-preview" class="img-preview" src="" alt="">
+      </div>
+      <div class="field"><label>Tytuł *</label><input id="lp-title" type="text" placeholder="np. Wolne rowery wodne! 20% OFF teraz!"></div>
+      <div class="field"><label>Opis</label><textarea id="lp-desc" rows="2" placeholder="np. Tylko przez 15 minut. Przyjdź do przystani!" style="resize:vertical"></textarea></div>
+      <div class="field-row">
+        <div class="field"><label>Rabat %</label><input id="lp-pct" type="number" min="0" max="100" placeholder="np. 20"></div>
+        <div class="field"><label>Czas trwania (minuty)</label><input id="lp-mins" type="number" min="1" max="180" value="15"></div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Punkty za realizację <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)"> — puste = globalne</span></label>
+          <input id="lp-points-reward" type="number" min="0" max="9999" placeholder="np. 10">
+        </div>
+        <div class="field"></div>
+      </div>
+      <div class="field">
+        <label>Cel — kto zobaczy promocję</label>
+        <select id="lp-target" style="width:100%;background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.7rem .9rem;color:#fff;font-size:.9rem;font-family:inherit;outline:none">
+          <option value="all">Wszyscy goście</option>
+          <option value="standard">Standard i wyżej</option>
+          <option value="member">&#127817; Klubowicz i wyżej</option>
+          <option value="vip">&#127816; VIP i wyżej</option>
+          <option value="diamond">&#128142; Diamond</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;margin-bottom:.3rem">
+        <button class="tog" id="lp-featured" onclick="this.classList.toggle('on')"></button>
+        <span style="font-size:.88rem"><i class="fas fa-star" style="color:var(--gold);font-size:.75rem"></i> Pokaż na stronie głównej aplikacji</span>
+      </div>
+      <div class="notice" style="margin-bottom:.8rem"><i class="fas fa-info-circle"></i> Promocja pojawi się jako baner na stronie głównej u gości (obok wyrożnionych zniżek).</div>
+      <div id="lp-error" style="display:none;color:var(--danger);font-size:.82rem;margin-bottom:.5rem"></div>
+      <div class="btn-row">
+        <button class="btn-gold" onclick="sendLivePromo()"><i class="fas fa-bolt"></i> Wyślij teraz!</button>
+        <button class="btn-outline" onclick="loadLivePromos()"><i class="fas fa-rotate-right"></i> Odśwież</button>
+      </div>
+    </div>
+
+    <!-- Aktywne i ostatnie promo -->
+    <div class="card">
+      <h3><i class="fas fa-list"></i> Aktywne i ostatnie promocje</h3>
+      <div id="livepromos-list"><div style="text-align:center;padding:1.5rem;color:var(--muted)"><i class="fas fa-spinner fa-spin"></i></div></div>
+    </div>
+  </div>
+
+  <!-- O KLUBIE -->
+  <div id="sec-onas" class="section">
+    <div class="page-title">O klubie</div>
+    <div class="page-sub">Edytuj treść strony &quot;O klubie&quot; widocznej w aplikacji gości.</div>
+    <div class="card">
+      <h3><i class="fas fa-tag"></i> Przycisk w menu aplikacji</h3>
+      <div class="field-row">
+        <div class="field">
+          <label>Nazwa przycisku w tab barze</label>
+          <input id="onas-label" type="text" placeholder="np. O klubie, Informacje, O nas...">
+        </div>
+        <div class="field">
+          <label>Ikona FontAwesome <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)"> (np. fa-circle-info)</span></label>
+          <div style="display:flex;gap:.5rem;align-items:center">
+            <input id="onas-icon-input" type="text" placeholder="fa-circle-info" oninput="updateOnasIconPreview()">
+            <div id="onas-icon-preview" style="width:36px;height:36px;background:#1a1a24;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;color:var(--gold)">
+              <i class="fa-solid fa-circle-info"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:.78rem">Zmiana nazwy i ikony przycisku widoczna jest od razu w aplikacji gości po odświeżeniu.</p>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-pen-nib"></i> Treść strony</h3>
+      <p style="color:var(--muted);font-size:.78rem;margin-bottom:.8rem;line-height:1.5">Formatuj tekst, dodawaj nagłówki, listy i obrazy. Treść wyświetlana jest w aplikacji mobilnej w sekcji &quot;O klubie&quot;.</p>
+      <!-- Quill toolbar + editor -->
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.snow.min.css">
+      <style>
+        .ql-toolbar{background:#1a1a24;border:1.5px solid var(--border)!important;border-radius:10px 10px 0 0;}
+        .ql-container{background:#0f0f18;border:1.5px solid var(--border)!important;border-top:none!important;border-radius:0 0 10px 10px;min-height:320px;font-family:'Plus Jakarta Sans',sans-serif;}
+        .ql-editor{color:#ddd;font-size:.9rem;line-height:1.7;min-height:300px;}
+        .ql-editor.ql-blank::before{color:#444;font-style:normal;}
+        .ql-toolbar .ql-stroke{stroke:#9a9a9a;}
+        .ql-toolbar .ql-fill{fill:#9a9a9a;}
+        .ql-toolbar .ql-picker{color:#9a9a9a;}
+        .ql-toolbar button:hover .ql-stroke,.ql-toolbar .ql-active .ql-stroke{stroke:var(--gold)!important;}
+        .ql-toolbar button:hover .ql-fill,.ql-toolbar .ql-active .ql-fill{fill:var(--gold)!important;}
+        .ql-toolbar .ql-picker-label:hover,.ql-toolbar .ql-picker-item:hover{color:var(--gold)!important;}
+        .ql-picker-options{background:#1a1a24!important;border-color:var(--border)!important;}
+        .ql-picker-item{color:#ccc!important;}
+      </style>
+      <div id="onas-quill-editor" style="border-radius:10px;overflow:hidden"></div>
+    </div>
+    <div class="notice"><i class="fas fa-lightbulb"></i> Tip: Możesz wstawiać obrazy przez URL (ikona obrazka w pasku narzędzi). Do wstawiania lokalnych zdjęć wgraj je najpierw jako zdjęcie hero lub logo.</div>
+    <div class="btn-row">
+      <button class="btn-gold" onclick="saveOnasContent()"><i class="fas fa-save"></i> Zapisz stronę O klubie</button>
+    </div>
+    <div id="onas-saved" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> Zapisano!</div>
+  </div>
+
+  <!-- BEZPIECZEŃSTWO -->
+  <div id="sec-security" class="section">
+    <div class="page-title">Bezpieczeństwo</div>
+    <div class="page-sub">PINy paneli i konfiguracja SMTP.</div>
+    <div class="card">
+      <h3><i class="fas fa-crown"></i> PIN administratora</h3>
+      <p style="color:var(--muted);font-size:.82rem;margin-bottom:1.2rem">Admin ma dostęp do wszystkich paneli. Jego PIN działa jako backup wszędzie.</p>
+      <div class="field"><label>Aktualny PIN admina</label><div class="pin-row"><input class="pin-d" id="op0" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,0,'op')"><input class="pin-d" id="op1" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,1,'op')"><input class="pin-d" id="op2" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,2,'op')"><input class="pin-d" id="op3" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,3,'op')"></div></div>
+      <div class="field" style="margin-top:1rem"><label>Nowy PIN admina</label><div class="pin-row"><input class="pin-d" id="np0" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,0,'np')"><input class="pin-d" id="np1" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,1,'np')"><input class="pin-d" id="np2" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,2,'np')"><input class="pin-d" id="np3" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,3,'np')"></div></div>
+      <div class="field" style="margin-top:1rem"><label>Potwierdź nowy PIN</label><div class="pin-row"><input class="pin-d" id="cp0" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,0,'cp')"><input class="pin-d" id="cp1" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,1,'cp')"><input class="pin-d" id="cp2" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,2,'cp')"><input class="pin-d" id="cp3" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,3,'cp')"></div></div>
+      <div id="pin-change-error" style="display:none;color:var(--danger);font-size:.8rem;margin-top:.5rem"></div>
+      <div class="btn-row"><button class="btn-gold" onclick="changePin('admin')">Zmień PIN admina</button></div>
+      <div id="pin-change-ok" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> PIN zmieniony!</div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-cocktail"></i> PIN barmana</h3>
+      <p style="color:var(--muted);font-size:.82rem;margin-bottom:1.2rem">Dedykowany PIN do panelu barmana. Jeśli pusty — wymagany jest PIN admina.</p>
+      <div class="field"><label>Nowy PIN barmana</label><div class="pin-row"><input class="pin-d" id="bp0" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,0,'bp')"><input class="pin-d" id="bp1" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,1,'bp')"><input class="pin-d" id="bp2" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,2,'bp')"><input class="pin-d" id="bp3" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,3,'bp')"></div></div>
+      <div id="bar-pin-current" style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem"></div>
+      <div id="bar-pin-err" style="display:none;color:var(--danger);font-size:.8rem;margin-top:.5rem"></div>
+      <div class="btn-row">
+        <button class="btn-gold" onclick="changePin('bar')">Zapisz PIN barmana</button>
+        <button class="btn-outline" onclick="clearPin('bar')"><i class="fas fa-trash"></i> Usuń PIN barmana</button>
+      </div>
+      <div id="bar-pin-ok" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> PIN barmana zapisany!</div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-door-open"></i> PIN selekcjonera</h3>
+      <p style="color:var(--muted);font-size:.82rem;margin-bottom:1.2rem">Dedykowany PIN do panelu selekcjonera (bramki). Jeśli pusty — wymagany jest PIN admina.</p>
+      <div class="field"><label>Nowy PIN selekcjonera</label><div class="pin-row"><input class="pin-d" id="dp0" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,0,'dp')"><input class="pin-d" id="dp1" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,1,'dp')"><input class="pin-d" id="dp2" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,2,'dp')"><input class="pin-d" id="dp3" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,3,'dp')"></div></div>
+      <div id="door-pin-current" style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem"></div>
+      <div id="door-pin-err" style="display:none;color:var(--danger);font-size:.8rem;margin-top:.5rem"></div>
+      <div class="btn-row">
+        <button class="btn-gold" onclick="changePin('door')">Zapisz PIN selekcjonera</button>
+        <button class="btn-outline" onclick="clearPin('door')"><i class="fas fa-trash"></i> Usuń PIN selekcjonera</button>
+      </div>
+      <div id="door-pin-ok" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> PIN selekcjonera zapisany!</div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-envelope"></i> Konfiguracja SMTP</h3>
+      <p style="color:var(--muted);font-size:.82rem;margin-bottom:1.2rem;line-height:1.5">Dane do wysyłki emaili z wejściówkami.</p>
+      <div class="field"><label>Serwer SMTP</label><input id="smtp-host" type="text" placeholder="smtp.twojadomena.pl"></div>
+      <div class="field-row">
+        <div class="field"><label>Port</label><select id="smtp-port"><option value="587">587 (TLS)</option><option value="465">465 (SSL)</option><option value="25">25</option></select></div>
+        <div class="field"><label>Szyfrowanie</label><select id="smtp-secure"><option value="tls">TLS/STARTTLS</option><option value="ssl">SSL</option></select></div>
+      </div>
+      <div class="field"><label>Login (email)</label><input id="smtp-user" type="email" placeholder="app@twojadomena.pl"></div>
+      <div class="field"><label>Hasło</label><input id="smtp-pass" type="password" placeholder="••••••••"></div>
+      <div class="field"><label>URL aplikacji</label><input id="smtp-appurl" type="url" placeholder="https://twojadomena.pl"></div>
+      <div class="btn-row">
+        <button class="btn-gold" onclick="saveSMTP()"><i class="fas fa-save"></i> Zapisz SMTP</button>
+        <button class="btn-outline" onclick="testSMTP()"><i class="fas fa-paper-plane"></i> Wyślij testowy email</button>
+      </div>
+      <div id="smtp-status" style="display:none;font-size:.82rem;margin-top:.7rem;line-height:1.5"></div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-triangle-exclamation"></i> Strefa niebezpieczna</h3>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Poniższe akcje są nieodwracalne.</p>
+      <button class="btn-danger" onclick="resetSetup()"><i class="fas fa-rotate-left"></i> Zresetuj konfigurację aplikacji</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+let CFG = {};
+let allTickets = [];
+let allUsers = [];
+let allDiscounts = [];
+let entryDays = [];
+let editingDiscountId = null;
+
+async function checkPin() {
+  const pin = [0,1,2,3].map(i => document.getElementById('lp'+i).value).join('');
+  const r = await fetch('/api/config');
+  const cfg = await r.json();
+  if (pin === cfg.adminPin) {
+    document.getElementById('login-screen').style.display = 'none';
+    loadConfig();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    [0,1,2,3].forEach(i => document.getElementById('lp'+i).value = '');
+    document.getElementById('lp0').focus();
+  }
+}
+function loginPin(el, idx) {
+  el.value = el.value.replace(/\D/,'').slice(-1);
+  if (el.value && idx < 3) document.getElementById('lp'+(idx+1)).focus();
+  if (idx === 3 && el.value) checkPin();
+}
+
+async function loadConfig() {
+  const r = await fetch('/api/config');
+  CFG = await r.json();
+  applyToAdmin();
+  applyToForms();
+  loadSMTPForm();
+  loadDashboard();
+  // Wczytaj statusy do edytora
+  await loadStatusLevels();
+}
+
+function applyToAdmin() {
+  const g = CFG.colorGold || '#c59a69';
+  document.documentElement.style.setProperty('--gold', g);
+  if (CFG.logoPath) document.getElementById('sb-logo').src = CFG.logoPath;
+  document.getElementById('sb-name').textContent = CFG.clubName || 'Panel Admina';
+  document.getElementById('sb-city').textContent = CFG.clubCity || 'Panel Administracyjny';
+  document.getElementById('dash-sub').textContent = `Witaj z powrotem! Oto co dzieje się w ${CFG.clubName || 'klubie'}.`;
+  if (CFG.logoPath) { document.getElementById('s-logoPreview').src = CFG.logoPath; document.getElementById('s-logoPreview').style.display = 'block'; }
+  if (CFG.heroImage) { document.getElementById('s-heroPreview').style.backgroundImage = `url(${CFG.heroImage})`; document.getElementById('s-heroPreview').style.display = 'block'; }
+  setColorPicker('gold', g);
+  setColorPicker('bg', CFG.colorBg || '#000000');
+  setColorPicker('card', CFG.colorCard || '#1c1c1e');
+  setColorPicker('header', CFG.colorHeader || '#101010');
+  document.getElementById('bar-pin-current').textContent = CFG.barPin ? 'Aktualny PIN barmana: ****' : 'Brak dedykowanego PIN — używany jest PIN admina.';
+  document.getElementById('door-pin-current').textContent = CFG.doorPin ? 'Aktualny PIN selekcjonera: ****' : 'Brak dedykowanego PIN — używany jest PIN admina.';
+}
+
+function applyToForms() {
+  ['clubName','clubTagline','clubCity','clubAddress','clubPhone','clubEmail','reservationUrl','facebookUrl','instagramUrl'].forEach(f => {
+    const el = document.getElementById('s-' + f);
+    if (el) el.value = CFG[f] || '';
+  });
+  if (document.getElementById('s-minAge')) document.getElementById('s-minAge').value = CFG.minAge || 18;
+  setToggle('f-entry', CFG.freeEntryEnabled);
+  setToggle('f-bar', CFG.barDiscountsEnabled !== false);
+  setToggle('f-rez', CFG.rezerwacjaEnabled === true);
+  setToggle('f-events', CFG.wydarzeniaEnabled === true);
+  setToggle('f-gifts', CFG.giftsEnabled !== false);
+  if (document.getElementById('f-reservationUrl')) document.getElementById('f-reservationUrl').value = CFG.reservationUrl || '';
+  if (document.getElementById('f-eventsUrl')) document.getElementById('f-eventsUrl').value = CFG.facebookUrl || '';
+  if (document.getElementById('f-giftsTitle')) document.getElementById('f-giftsTitle').value = CFG.giftsTitle || '';
+  if (document.getElementById('f-giftsDesc')) document.getElementById('f-giftsDesc').value = CFG.giftsDesc || '';
+  if (document.getElementById('f-entryMinutes')) document.getElementById('f-entryMinutes').value = CFG.freeEntryMinutes || 10;
+  if (document.getElementById('f-daysLimit')) document.getElementById('f-daysLimit').value = CFG.ticketDaysLimit || 7;
+  if (document.getElementById('f-voucherMinutes')) document.getElementById('f-voucherMinutes').value = CFG.voucherMinutes || 30;
+}
+
+function setToggle(id, val) {
+  const el = document.getElementById(id);
+  if (el) val ? el.classList.add('on') : el.classList.remove('on');
+}
+function setColorPicker(key, val) {
+  const cp = document.getElementById('acp-' + key);
+  const cv = document.getElementById('acv-' + key);
+  if (cp) { cp.style.background = val; cp.querySelector('input').value = val; }
+  if (cv) cv.value = val;
+}
+
+async function loadDashboard() {
+  try {
+    const r = await fetch('/api/tickets');
+    const tickets = await r.json();
+    document.getElementById('ds-total').textContent = tickets.length;
+    document.getElementById('ds-pending').textContent = tickets.filter(t => getTicketStatus(t) === 'pending').length;
+    document.getElementById('ds-active').textContent = tickets.filter(t => getTicketStatus(t) === 'active').length;
+    document.getElementById('ds-admitted').textContent = tickets.filter(t => !!t.admitted_at).length;
+    const recent = [...tickets].sort((a,b) => (b.admitted_at||b.activated_at||b.created_at)-(a.admitted_at||a.activated_at||a.created_at)).slice(0,5);
+    const actEl = document.getElementById('dash-activity');
+    actEl.innerHTML = recent.length === 0
+      ? '<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:1rem">Brak aktywności</p>'
+      : recent.map(t => {
+          const isAdmitted = !!t.admitted_at, isActivated = !!t.activated_at;
+          const ts = isAdmitted ? t.admitted_at : isActivated ? t.activated_at : t.created_at;
+          const diff = Math.floor((Date.now() - ts) / 60000);
+          const ago = diff < 1 ? 'przed chwilą' : diff < 60 ? `${diff} min temu` : `${Math.floor(diff/60)} godz. temu`;
+          const color = isAdmitted ? '#60a5fa' : isActivated ? 'var(--gold)' : 'var(--success)';
+          const text = isAdmitted ? `${t.name} — wpuszczony` : isActivated ? `${t.name} aktywował` : `${t.name} pobrał wejściówkę`;
+          return `<div class="activity-item"><div class="act-dot" style="background:${color}"></div><div><div class="act-text">${escHtml(text)}</div><div class="act-time">${ago}</div></div></div>`;
+        }).join('');
+    const days = ['Pon','Wto','Śro','Czw','Pią','Sob','Ndz'];
+    const counts = Array(7).fill(0);
+    tickets.forEach(t => {
+      if (Math.floor((Date.now() - t.created_at) / 86400000) < 7) {
+        const idx = new Date(t.created_at).getDay();
+        counts[idx === 0 ? 6 : idx - 1]++;
+      }
+    });
+    buildBar('bar-main','bar-main-labels', counts, days);
+  } catch(e) { console.error(e); }
+}
+
+async function loadTickets() {
+  try {
+    const r = await fetch('/api/tickets');
+    allTickets = await r.json();
+    renderTickets(allTickets);
+    updateStats(allTickets);
+  } catch(e) {
+    document.getElementById('tickets-body').innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--danger);padding:2rem"><i class="fas fa-triangle-exclamation"></i> Błąd.</td></tr>`;
+  }
+}
+
+function getTicketStatus(t) {
+  if (t.admitted_at) return 'admitted';
+  if (!t.activated_at) return 'pending';
+  return (Date.now() - t.activated_at) / 1000 < (CFG.freeEntryMinutes || 10) * 60 ? 'active' : 'expired';
+}
+
+function statusBadge(status) {
+  const map = {
+    pending: `<span class="badge badge-gray"><i class="fas fa-clock"></i> Nieaktywna</span>`,
+    active: `<span class="badge badge-green"><i class="fas fa-circle" style="font-size:.45rem"></i> Aktywna</span>`,
+    expired: `<span class="badge badge-red"><i class="fas fa-hourglass-end"></i> Wygasła</span>`,
+    admitted: `<span class="badge badge-blue"><i class="fas fa-check-double"></i> Wpuszczony</span>`
+  };
+  return map[status] || '';
+}
+
+function fmtDate(ts) {
+  if (!ts) return '<span style="color:#444">—</span>';
+  return new Date(ts).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function fmtDateShort(ts) {
+  if (!ts) return '—';
+  return new Date(ts).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function timeAgo(ts) {
+  if (!ts) return '—';
+  const diff = Math.floor((Date.now() - ts) / 60000);
+  if (diff < 1) return 'przed chwilą';
+  if (diff < 60) return `${diff} min temu`;
+  if (diff < 1440) return `${Math.floor(diff/60)} godz. temu`;
+  if (diff < 10080) return `${Math.floor(diff/1440)} dni temu`;
+  return fmtDateShort(ts);
+}
+
+function renderTickets(tickets) {
+  const tbody = document.getElementById('tickets-body');
+  const empty = document.getElementById('tickets-empty');
+  if (!tickets.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = tickets.map(t => {
+    const status = getTicketStatus(t);
+    const initials = t.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    return `<tr>
+      <td style="color:var(--muted);font-size:.78rem">#${t.id}</td>
+      <td><div style="display:flex;align-items:center;gap:.6rem"><div class="avatar">${initials}</div><strong>${escHtml(t.name)}</strong></div></td>
+      <td style="color:var(--muted);font-size:.82rem">${escHtml(t.email)}</td>
+      <td style="color:var(--muted);font-size:.82rem">${t.phone||'<span style="color:#444">—</span>'}</td>
+      <td style="font-size:.82rem">${fmtDate(t.created_at)}</td>
+      <td style="font-size:.82rem">${fmtDate(t.activated_at)}</td>
+      <td style="font-size:.82rem">${fmtDate(t.admitted_at)}</td>
+      <td>${statusBadge(status)}</td>
+      <td><div style="display:flex;gap:.4rem">
+        <button onclick="copyToken('${t.token}')" class="btn-outline btn-sm"><i class="fas fa-link"></i></button>
+        <button onclick="deleteTicket(${t.id})" class="btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateStats(tickets) {
+  document.getElementById('st-total').textContent = tickets.length;
+  document.getElementById('st-pending').textContent = tickets.filter(t=>getTicketStatus(t)==='pending').length;
+  document.getElementById('st-active').textContent = tickets.filter(t=>getTicketStatus(t)==='active').length;
+  document.getElementById('st-admitted').textContent = tickets.filter(t=>getTicketStatus(t)==='admitted').length;
+}
+
+function filterTickets() {
+  const search = document.getElementById('tickets-search').value.toLowerCase();
+  const filter = document.getElementById('tickets-filter').value;
+  renderTickets(allTickets.filter(t => {
+    const ms = !search || t.name.toLowerCase().includes(search) || t.email.toLowerCase().includes(search) || (t.phone&&t.phone.includes(search));
+    return ms && (filter === 'all' || getTicketStatus(t) === filter);
+  }));
+}
+
+async function deleteTicket(id) {
+  if (!confirm('Usunąć tę wejściówkę?')) return;
+  await fetch(`/api/ticket/${id}`, { method: 'DELETE' });
+  allTickets = allTickets.filter(t => t.id !== id);
+  renderTickets(allTickets);
+  updateStats(allTickets);
+  showToast('Wejściówka usunięta.');
+}
+
+function copyToken(token) {
+  navigator.clipboard.writeText(`${window.location.origin}/ticket.html?token=${token}`).then(() => showToast('Link skopiowany!'));
+}
+
+async function loadUsers() {
+  try {
+    const [usersR, ticketsR] = await Promise.all([fetch('/api/users'), fetch('/api/tickets')]);
+    allUsers = await usersR.json();
+    const tickets = await ticketsR.json();
+    allUsers = allUsers.map(u => ({
+      ...u,
+      ticketCount: tickets.filter(t => t.email === u.email).length,
+      lastAdmitted: tickets.filter(t => t.email === u.email && t.admitted_at).sort((a,b) => b.admitted_at - a.admitted_at)[0]?.admitted_at || null
+    }));
+    renderUsers(allUsers);
+    updateUserStats(allUsers);
+  } catch(e) {
+    document.getElementById('users-body').innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--danger);padding:2rem"><i class="fas fa-triangle-exclamation"></i> Błąd.</td></tr>`;
+  }
+}
+
+function renderUsers(users) {
+  const tbody = document.getElementById('users-body');
+  const empty = document.getElementById('users-empty');
+  if (!users.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = users.map(u => {
+    const initials = (u.name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const avatarHtml = u.avatar ? `<div class="avatar"><img src="${escHtml(u.avatar)}" alt=""></div>` : `<div class="avatar">${initials}</div>`;
+    const st = u.status || {icon:'\u2b50',label:'Standard',color:'#9a9a9a'};
+    const statusBadgeHtml = `<span class="badge" style="background:${st.color}22;color:${st.color}">${st.icon} ${st.label}</span>`;
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:.7rem">${avatarHtml}<div><div style="font-weight:700;font-size:.88rem">${escHtml(u.name||'—')}</div><div style="font-size:.7rem;color:var(--muted)">#${u.id}</div></div></div></td>
+      <td style="color:var(--muted);font-size:.82rem">${escHtml(u.email||'—')}</td>
+      <td>${statusBadgeHtml}</td>
+      <td style="font-weight:700;color:var(--gold)">${u.points||0}</td>
+      <td style="font-size:.82rem">${u.phone?escHtml(u.phone):'<span style="color:#444">—</span>'}</td>
+      <td style="text-align:center"><span class="badge badge-purple" id="du-${u.id}">...</span></td>
+      <td style="text-align:center"><span class="badge ${u.ticketCount>0?'badge-blue':'badge-gray'}">${u.ticketCount||0}</span></td>
+      <td style="font-size:.78rem;color:var(--muted)">${u.lastAdmitted?timeAgo(u.lastAdmitted):'<span style="color:#444">—</span>'}</td>
+      <td><div style="display:flex;gap:.4rem">
+        <button onclick="openUserModal(${u.id})" class="btn-outline btn-sm"><i class="fas fa-eye"></i></button>
+        <button onclick="deleteUser(${u.id},'${escHtml(u.name||'')}')" class="btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  // Załaduj liczbę zniżek dla każdego usera
+  loadDiscountCountsForUsers(users);
+}
+
+function updateUserStats(users) {
+  document.getElementById('us-total').textContent = users.length;
+  document.getElementById('us-photo').textContent = users.filter(u => u.avatar).length;
+  document.getElementById('us-phone').textContent = users.filter(u => u.phone).length;
+  document.getElementById('us-social').textContent = users.filter(u => u.social_fb||u.social_ig||u.social_yt||u.social_tt).length;
+}
+
+function filterUsers() {
+  const search = document.getElementById('users-search').value.toLowerCase();
+  const filter = document.getElementById('users-filter').value;
+  renderUsers(allUsers.filter(u => {
+    const ms = !search || (u.name&&u.name.toLowerCase().includes(search)) || (u.email&&u.email.toLowerCase().includes(search)) || (u.phone&&u.phone.includes(search));
+    const mf = filter==='all' || (filter==='photo'&&u.avatar) || (filter==='social'&&(u.social_fb||u.social_ig||u.social_yt||u.social_tt)) || (filter==='phone'&&u.phone);
+    return ms && mf;
+  }));
+}
+
+async function openUserModal(userId) {
+  document.getElementById('user-modal').style.display = 'flex';
+  document.getElementById('modal-content').innerHTML = '<div style="text-align:center;padding:2rem;color:var(--muted)"><i class="fas fa-spinner fa-spin"></i></div>';
+  try {
+    const r = await fetch(`/api/users/${userId}`);
+    const data = await r.json();
+    if (!data.ok) { document.getElementById('modal-content').innerHTML = '<p style="color:var(--danger)">Błąd.</p>'; return; }
+    const u = data.user;
+    const tickets = data.tickets || [];
+    const initials = (u.name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const avatarHtml = u.avatar
+      ? `<img src="${escHtml(u.avatar)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)" alt="">`
+      : `<div style="width:64px;height:64px;border-radius:50%;background:rgba(197,154,105,.2);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:var(--gold)">${initials}</div>`;
+    const ticketRows = tickets.length === 0
+      ? '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1rem">Brak wejścówek</td></tr>'
+      : tickets.map(t => `<tr><td style="font-size:.78rem;color:var(--muted)">#${t.id}</td><td style="font-size:.8rem">${fmtDate(t.created_at)}</td><td style="font-size:.8rem">${fmtDate(t.admitted_at)}</td><td>${statusBadge(getTicketStatus(t))}</td></tr>`).join('');
+    const discountRows = (data.discountUses||[]).slice(0,8).map(du => {
+      const realized = du.used_at ? '<span class="badge badge-green">✓ Tak</span>' : '<span class="badge badge-gray">Nie</span>';
+      return `<tr><td style="font-size:.8rem">${escHtml(du.discount_name)}</td><td style="font-size:.78rem;color:var(--muted)">${fmtDate(du.created_at)}</td><td>${realized}</td></tr>`;
+    }).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:1rem">Brak historii zniżek</td></tr>';
+    const ptRows = (data.pointHistory||[]).slice(0,10).map(p => {
+      const typeMap = {entry:'🎫 Wejście',discount_use:'🍹 Zniżka',manual:'👑 Admin',ticket_request:'📲 Wejścówka'};
+      const sign = p.points >= 0 ? '+' : '';
+      return `<tr><td style="font-size:.8rem">${typeMap[p.type]||p.type}</td><td style="font-size:.78rem;color:var(--muted)">${escHtml(p.description||'')}</td><td style="font-weight:700;color:${p.points>=0?'var(--gold)':'var(--danger)'}">${sign}${p.points}</td><td style="font-size:.72rem;color:var(--muted)">${timeAgo(p.created_at)}</td></tr>`;
+    }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1rem">Brak historii punktów</td></tr>';
+    const st = u.status || {icon:'⭐',label:'Standard',color:'#9a9a9a',minPoints:0};
+    const nextLevel = data.nextLevel;
+    const progressPct = nextLevel ? Math.min(100,Math.round(((u.points||0)-(st.minPoints||0))/(nextLevel.minPoints-(st.minPoints||0))*100)) : 100;
+    // Social media links
+    const socialLinks = [
+      u.social_fb ? `<a href="${escHtml(u.social_fb)}" target="_blank" class="social-link"><i class="fab fa-facebook" style="color:#1877f2"></i> Facebook</a>` : '',
+      u.social_ig ? `<a href="${escHtml(u.social_ig)}" target="_blank" class="social-link"><i class="fab fa-instagram" style="color:#e1306c"></i> Instagram</a>` : '',
+      u.social_yt ? `<a href="${escHtml(u.social_yt)}" target="_blank" class="social-link"><i class="fab fa-youtube" style="color:#ff0000"></i> YouTube</a>` : '',
+      u.social_tt ? `<a href="${escHtml(u.social_tt)}" target="_blank" class="social-link"><i class="fab fa-tiktok"></i> TikTok</a>` : '',
+    ].filter(Boolean).join('');
+    document.getElementById('modal-content').innerHTML = `<div class="user-profile-header">${avatarHtml}<div style="flex:1"><div style="font-size:1.2rem;font-weight:800">${escHtml(u.name||'—')}</div><div style="font-size:.82rem;color:var(--muted);margin:.2rem 0">${escHtml(u.email||'—')}</div>${u.phone?`<div style="font-size:.82rem;color:var(--muted)">${escHtml(u.phone)}</div>`:''}<div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap"><span class="badge" style="background:${st.color}22;color:${st.color}">${st.icon} ${st.label}</span><span class="badge badge-gold"><i class="fas fa-star"></i> ${u.points||0} pkt</span><span class="badge badge-blue"><i class="fas fa-ticket"></i> ${tickets.length}</span><span class="badge badge-purple"><i class="fas fa-tags"></i> ${(data.discountUses||[]).filter(d=>d.used_at).length} zniżek</span></div></div></div>${socialLinks?`<div style="margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:.3rem">${socialLinks}</div>`:''}<div style="margin-bottom:1.2rem;background:#1a1a24;border-radius:12px;padding:1rem"><div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:.5rem"><span>${st.icon} ${st.label}</span><span>${nextLevel?nextLevel.icon+' '+nextLevel.label:'Max!'}</span></div><div style="background:#0f0f18;border-radius:20px;height:8px;overflow:hidden"><div style="height:100%;border-radius:20px;background:${st.color};width:${progressPct}%"></div></div><div style="text-align:center;font-size:.72rem;color:var(--muted);margin-top:.4rem">${nextLevel?`${u.points||0} / ${nextLevel.minPoints} pkt do ${nextLevel.label}`:'Diamond!'}</div></div><div style="background:#1a1a24;border-radius:12px;padding:1rem;margin-bottom:1.2rem"><div style="font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.7rem"><i class="fas fa-plus-circle" style="color:var(--gold)"></i> Ręczne punkty</div><div style="display:flex;gap:.5rem"><input id="manual-pts-val" type="number" min="-999" max="9999" placeholder="np. 10" style="flex:1;background:#0f0f18;border:1.5px solid var(--border);border-radius:8px;padding:.5rem .7rem;color:#fff;font-size:.9rem;font-family:inherit;outline:none"><input id="manual-pts-desc" type="text" placeholder="Powód" style="flex:2;background:#0f0f18;border:1.5px solid var(--border);border-radius:8px;padding:.5rem .7rem;color:#fff;font-size:.9rem;font-family:inherit;outline:none"><button class="btn-gold btn-sm" onclick="addManualPoints(${u.id})"><i class="fas fa-plus"></i> Dodaj</button></div><div id="manual-pts-msg" style="display:none;font-size:.78rem;margin-top:.4rem"></div></div><div style="margin-bottom:1rem"><div style="font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem">Zniżki barowe</div><div style="overflow-x:auto;border-radius:10px;border:1px solid var(--border)"><table class="data-table"><thead><tr><th>Zniżka</th><th>Data</th><th>Zrealizowano</th></tr></thead><tbody>${discountRows}</tbody></table></div></div><div style="margin-bottom:1rem"><div style="font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem">Punkty</div><div style="overflow-x:auto;border-radius:10px;border:1px solid var(--border)"><table class="data-table"><thead><tr><th>Typ</th><th>Opis</th><th>Pkt</th><th>Kiedy</th></tr></thead><tbody>${ptRows}</tbody></table></div></div><div style="margin-bottom:1rem"><div style="font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem">Wejścówki</div><div style="overflow-x:auto;border-radius:10px;border:1px solid var(--border)"><table class="data-table"><thead><tr><th>ID</th><th>Pobrano</th><th>Wpuszczono</th><th>Status</th></tr></thead><tbody>${ticketRows}</tbody></table></div></div><div style="display:flex;gap:.7rem;justify-content:flex-end;padding-top:1rem;border-top:1px solid var(--border)"><button class="btn-danger" onclick="deleteUser(${u.id},'${escHtml(u.name||'')}');closeUserModal()"><i class="fas fa-trash"></i> Usuń</button><button class="btn-outline" onclick="closeUserModal()">Zamknij</button></div>`;
+  } catch(e) { document.getElementById('modal-content').innerHTML = '<p style="color:var(--danger)">Błąd połączenia.</p>'; }
+}
+
+function closeUserModal() { document.getElementById('user-modal').style.display = 'none'; }
+
+async function loadDiscountCountsForUsers(users) {
+  // Ładujemy liczbę użyci ze szczegółów usera (przez modal) — w liście pokazujemy '?' które otwiera modal
+  users.forEach(u => {
+    const el = document.getElementById('du-' + u.id);
+    if (el) el.textContent = '?';
+  });
+}
+
+async function deleteUser(id, name) {
+  if (!confirm(`Usunąć użytkownika "${name}"?`)) return;
+  await fetch(`/api/users/${id}`, { method: 'DELETE' });
+  allUsers = allUsers.filter(u => u.id !== id);
+  renderUsers(allUsers);
+  updateUserStats(allUsers);
+  showToast('Użytkownik usunięty.');
+}
+
+async function loadDiscounts() {
+  document.getElementById('promos-loading').style.display = 'block';
+  document.getElementById('promos-grid').innerHTML = '';
+  document.getElementById('promos-empty').style.display = 'none';
+  try {
+    const r = await fetch('/api/discounts/all');
+    allDiscounts = await r.json();
+    renderDiscounts(allDiscounts);
+    updateDiscountStats(allDiscounts);
+  } catch(e) { document.getElementById('promos-loading').style.display = 'none'; }
+}
+
+function renderDiscounts(discounts) {
+  document.getElementById('promos-loading').style.display = 'none';
+  const grid = document.getElementById('promos-grid');
+  const empty = document.getElementById('promos-empty');
+  if (!discounts.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  grid.innerHTML = discounts.map(d => {
+    const isActive = d.active === 1;
+    const isFeatured = d.featured === 1;
+    const now = Date.now();
+    const isExpired = d.valid_to && now > d.valid_to;
+    const vMin = d.voucher_minutes || CFG.voucherMinutes || 30;
+    const imgHtml = d.image_path
+      ? `<div class="dc-img" style="background-image:url(${escHtml(d.image_path)})">
+           ${isFeatured ? '<div class="dc-featured"><span class="badge badge-gold"><i class="fas fa-star"></i> Wyróżniona</span></div>' : ''}
+         </div>`
+      : `<div class="dc-img-placeholder"><i class="fas fa-martini-glass-citrus"></i></div>`;
+    const validStr = d.valid_to
+      ? `<span class="badge badge-${isExpired?'red':'gray'}"><i class="fas fa-calendar"></i> ${isExpired?'Wygasła':'Do '+fmtDateShort(d.valid_to)}</span>`
+      : '';
+    return `<div class="discount-card-admin">
+      ${imgHtml}
+      <div class="dc-body">
+        <div class="dc-name">${escHtml(d.name)}</div>
+        ${d.price ? `<div class="dc-price">${escHtml(d.price)}</div>` : ''}
+        ${d.description ? `<div class="dc-desc">${escHtml(d.description)}</div>` : ''}
+        <div class="dc-meta">
+          <span class="badge ${isActive&&!isExpired?'badge-green':'badge-gray'}">${isActive&&!isExpired?'Aktywna':'Nieaktywna'}</span>
+          <span class="badge badge-gold"><i class="fas fa-clock"></i> ${vMin} min</span>
+          <span class="badge badge-blue"><i class="fas fa-check-double"></i> ${d.uses_realized||0} zrealizowano</span>
+          ${validStr}
+          ${isFeatured?'<span class="badge badge-gold"><i class="fas fa-star"></i> Strona główna</span>':''}
+        </div>
+      </div>
+      <div class="dc-actions">
+        <button onclick="editDiscount(${d.id})" class="btn-outline btn-sm"><i class="fas fa-pen"></i> Edytuj</button>
+        <button onclick="toggleDiscountActive(${d.id},${isActive?0:1})" class="btn-outline btn-sm">${isActive?'<i class="fas fa-eye-slash"></i> Wyłącz':'<i class="fas fa-eye"></i> Włącz'}</button>
+        <button onclick="deleteDiscount(${d.id})" class="btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateDiscountStats(discounts) {
+  document.getElementById('pr-total').textContent = discounts.length;
+  document.getElementById('pr-active').textContent = discounts.filter(d=>d.active===1).length;
+  document.getElementById('pr-featured').textContent = discounts.filter(d=>d.featured===1).length;
+  document.getElementById('pr-uses').textContent = discounts.reduce((s,d)=>s+(d.uses_realized||0),0);
+}
+
+function openDiscountModal() {
+  editingDiscountId = null;
+  document.getElementById('dm-title').innerHTML = '<i class="fas fa-tags" style="color:var(--gold);margin-right:.4rem"></i> Nowa zniżka';
+  document.getElementById('dm-name').value = '';
+  document.getElementById('dm-desc').value = '';
+  document.getElementById('dm-price').value = '';
+  document.getElementById('dm-limit').value = '1';
+  document.getElementById('dm-voucher-minutes').value = '';
+  document.getElementById('dm-points-reward').value = '';
+  document.getElementById('dm-from').value = '';
+  document.getElementById('dm-to').value = '';
+  document.getElementById('dm-active').classList.add('on');
+  document.getElementById('dm-featured').classList.remove('on');
+  document.getElementById('dm-error').style.display = 'none';
+  document.getElementById('discount-img-preview').style.display = 'none';
+  document.getElementById('discount-img-preview').src = '';
+  document.getElementById('discount-img-input').value = '';
+  document.getElementById('discount-modal').style.display = 'flex';
+}
+
+function editDiscount(id) {
+  const d = allDiscounts.find(x => x.id === id);
+  if (!d) return;
+  editingDiscountId = id;
+  document.getElementById('dm-title').innerHTML = '<i class="fas fa-pen" style="color:var(--gold);margin-right:.4rem"></i> Edytuj zniżkę';
+  document.getElementById('dm-name').value = d.name || '';
+  document.getElementById('dm-desc').value = d.description || '';
+  document.getElementById('dm-price').value = d.price || '';
+  document.getElementById('dm-limit').value = d.limit_per_user || 1;
+  document.getElementById('dm-voucher-minutes').value = d.voucher_minutes || '';
+  document.getElementById('dm-points-reward').value = d.points_reward !== null && d.points_reward !== undefined ? d.points_reward : '';
+  document.getElementById('dm-from').value = d.valid_from ? new Date(d.valid_from).toISOString().slice(0,16) : '';
+  document.getElementById('dm-to').value = d.valid_to ? new Date(d.valid_to).toISOString().slice(0,16) : '';
+  d.active ? document.getElementById('dm-active').classList.add('on') : document.getElementById('dm-active').classList.remove('on');
+  d.featured ? document.getElementById('dm-featured').classList.add('on') : document.getElementById('dm-featured').classList.remove('on');
+  document.getElementById('dm-error').style.display = 'none';
+  if (d.image_path) {
+    document.getElementById('discount-img-preview').src = d.image_path;
+    document.getElementById('discount-img-preview').style.display = 'block';
+  } else {
+    document.getElementById('discount-img-preview').style.display = 'none';
+  }
+  document.getElementById('discount-img-input').value = '';
+  document.getElementById('discount-modal').style.display = 'flex';
+}
+
+function closeDiscountModal() {
+  document.getElementById('discount-modal').style.display = 'none';
+  editingDiscountId = null;
+}
+
+function previewDiscountImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('discount-img-preview');
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveDiscount() {
+  const name = document.getElementById('dm-name').value.trim();
+  const errEl = document.getElementById('dm-error');
+  if (!name) { errEl.textContent = '⚠ Nazwa jest wymagana.'; errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none';
+  const btn = document.getElementById('dm-save-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Zapisuję...';
+
+  const fd = new FormData();
+  fd.append('name', name);
+  fd.append('description', document.getElementById('dm-desc').value);
+  fd.append('price', document.getElementById('dm-price').value);
+  fd.append('limit_per_user', document.getElementById('dm-limit').value || '1');
+  fd.append('active', document.getElementById('dm-active').classList.contains('on') ? '1' : '0');
+  fd.append('featured', document.getElementById('dm-featured').classList.contains('on') ? '1' : '0');
+
+  // Minuty vouchera
+  const vm = document.getElementById('dm-voucher-minutes').value;
+  if (vm) fd.append('voucher_minutes', vm);
+  else fd.append('voucher_minutes', '');
+
+  const pr = document.getElementById('dm-points-reward').value;
+  fd.append('points_reward', pr);
+
+  // Daty ważności oferty
+  const fromVal = document.getElementById('dm-from').value;
+  const toVal = document.getElementById('dm-to').value;
+  if (fromVal) fd.append('valid_from', new Date(fromVal).getTime());
+  else fd.append('valid_from', '');
+  if (toVal) fd.append('valid_to', new Date(toVal).getTime());
+  else fd.append('valid_to', '');
+
+  const imgInput = document.getElementById('discount-img-input');
+  if (imgInput.files[0]) fd.append('image', imgInput.files[0]);
+
+  try {
+    const url = editingDiscountId ? `/api/discounts/${editingDiscountId}` : '/api/discounts';
+    const method = editingDiscountId ? 'PUT' : 'POST';
+    const r = await fetch(url, { method, body: fd });
+    const d = await r.json();
+    if (d.ok) {
+      closeDiscountModal();
+      loadDiscounts();
+      showToast(editingDiscountId ? 'Zniżka zaktualizowana!' : 'Zniżka dodana!');
+    } else {
+      errEl.textContent = '⚠ ' + d.error;
+      errEl.style.display = 'block';
+    }
+  } catch(e) {
+    errEl.textContent = '⚠ Błąd połączenia.';
+    errEl.style.display = 'block';
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-save"></i> Zapisz zniżkę';
+}
+
+async function toggleDiscountActive(id, active) {
+  const fd = new FormData();
+  fd.append('active', active ? '1' : '0');
+  await fetch(`/api/discounts/${id}`, { method: 'PUT', body: fd });
+  loadDiscounts();
+}
+
+async function deleteDiscount(id) {
+  if (!confirm('Usunąć tę zniżkę? Spowoduje to usunięcie wszystkich powiązanych voucherów.')) return;
+  await fetch(`/api/discounts/${id}`, { method: 'DELETE' });
+  loadDiscounts();
+  showToast('Zniżka usunięta.');
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (id === 'entries') loadTickets();
+  if (id === 'dashboard') loadDashboard();
+  if (id === 'features') { loadEntryDays(); applyToForms(); loadStatusLevels(); }
+  if (id === 'users') loadUsers();
+  if (id === 'promos') loadDiscounts();
+  if (id === 'livepromo') { loadOnSite(); loadLivePromos(); }
+  if (id === 'onas') initOnasEditor();
+}
+
+async function saveSection(section) {
+  let updates = {};
+  if (section === 'club') {
+    updates = {
+      clubName: document.getElementById('s-clubName').value,
+      clubTagline: document.getElementById('s-clubTagline').value,
+      clubCity: document.getElementById('s-clubCity').value,
+      clubAddress: document.getElementById('s-clubAddress').value,
+      clubPhone: document.getElementById('s-clubPhone').value,
+      clubEmail: document.getElementById('s-clubEmail').value,
+      minAge: parseInt(document.getElementById('s-minAge').value),
+      reservationUrl: document.getElementById('s-reservationUrl').value,
+      facebookUrl: document.getElementById('s-facebookUrl').value,
+      instagramUrl: document.getElementById('s-instagramUrl').value,
+    };
+  } else if (section === 'appearance') {
+    updates = {
+      colorGold: document.getElementById('acv-gold').value,
+      colorBg: document.getElementById('acv-bg').value,
+      colorCard: document.getElementById('acv-card').value,
+      colorHeader: document.getElementById('acv-header').value || null,
+    };
+  }
+  const newConfig = { ...CFG, ...updates };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+  CFG = newConfig;
+  const okEl = document.getElementById(section + '-saved');
+  if (okEl) { okEl.style.display = 'block'; setTimeout(()=>okEl.style.display='none',3000); }
+}
+
+async function saveFeatures() {
+  const updates = {
+    freeEntryEnabled: document.getElementById('f-entry').classList.contains('on'),
+    barDiscountsEnabled: document.getElementById('f-bar').classList.contains('on'),
+    rezerwacjaEnabled: document.getElementById('f-rez').classList.contains('on'),
+    wydarzeniaEnabled: document.getElementById('f-events').classList.contains('on'),
+    giftsEnabled: document.getElementById('f-gifts').classList.contains('on'),
+    reservationUrl: document.getElementById('f-reservationUrl').value.trim(),
+    facebookUrl: document.getElementById('f-eventsUrl').value.trim(),
+    giftsTitle: document.getElementById('f-giftsTitle').value.trim(),
+    giftsDesc: document.getElementById('f-giftsDesc').value.trim(),
+    freeEntryMinutes: parseInt(document.getElementById('f-entryMinutes').value) || 10,
+    ticketDaysLimit: parseInt(document.getElementById('f-daysLimit').value) || 7,
+    voucherMinutes: parseInt(document.getElementById('f-voucherMinutes').value) || 30,
+    pointsPerEntry: parseInt(document.getElementById('f-pointsEntry').value) || 10,
+    pointsPerDiscount: parseInt(document.getElementById('f-pointsDiscount').value) || 5,
+  };
+  const newConfig = { ...CFG, ...updates };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+  CFG = newConfig;
+  await saveEntryDays();
+  await saveStatusLevels();
+  const okEl = document.getElementById('features-saved');
+  okEl.style.display = 'block';
+  setTimeout(() => okEl.style.display = 'none', 3000);
+}
+
+async function uploadFile(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+  const fd = new FormData();
+  fd.append('logo', file);
+  if (type === 'hero') fd.append('isHero', '1');
+  const r = await fetch('/api/upload-logo', { method:'POST', body:fd });
+  const j = await r.json();
+  const newConfig = { ...CFG, [type==='hero'?'heroImage':'logoPath']: j.path };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+  CFG = newConfig;
+  if (type === 'logo') { document.getElementById('s-logoPreview').src = j.path; document.getElementById('s-logoPreview').style.display='block'; document.getElementById('sb-logo').src = j.path; }
+  else { document.getElementById('s-heroPreview').style.backgroundImage=`url(${j.path})`; document.getElementById('s-heroPreview').style.display='block'; }
+  showToast('Plik wgrany!');
+}
+
+function updateAdminColor(key, val) {
+  document.getElementById('acp-'+key).style.background = val;
+  document.getElementById('acv-'+key).value = val;
+  if (key==='gold') document.documentElement.style.setProperty('--gold', val);
+}
+function updateAdminColorText(key, val) {
+  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+    document.getElementById('acp-'+key).style.background = val;
+    document.getElementById('acp-'+key).querySelector('input').value = val;
+    if (key==='gold') document.documentElement.style.setProperty('--gold', val);
+  }
+}
+function applyAdminPalette(gold, bg, card, header) {
+  ['gold','bg','card','header'].forEach((k,i) => {
+    const v = [gold,bg,card,header][i];
+    updateAdminColor(k,v);
+    document.getElementById('acp-'+k).querySelector('input').value=v;
+  });
+}
+function clearHeaderColor() {
+  document.getElementById('acv-header').value = '#101010';
+  updateAdminColor('header', '#101010');
+}
+
+function pinMov(el, idx, prefix) {
+  el.value = el.value.replace(/\D/,'').slice(-1);
+  if (el.value && idx < 3) document.getElementById(prefix+(idx+1)).focus();
+}
+
+async function changePin(type) {
+  if (type === 'admin') {
+    const old = [0,1,2,3].map(i=>document.getElementById('op'+i).value).join('');
+    const np  = [0,1,2,3].map(i=>document.getElementById('np'+i).value).join('');
+    const cp  = [0,1,2,3].map(i=>document.getElementById('cp'+i).value).join('');
+    const errEl = document.getElementById('pin-change-error');
+    if (old !== CFG.adminPin) { errEl.textContent='⚠ Aktualny PIN jest nieprawidłowy'; errEl.style.display='block'; return; }
+    if (np.length < 4) { errEl.textContent='⚠ Wpisz nowy 4-cyfrowy PIN'; errEl.style.display='block'; return; }
+    if (np !== cp) { errEl.textContent='⚠ Nowe PINy się nie zgadzają'; errEl.style.display='block'; return; }
+    errEl.style.display='none';
+    const newConfig = { ...CFG, adminPin: np };
+    await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+    CFG = newConfig;
+    document.getElementById('pin-change-ok').style.display='block';
+    setTimeout(()=>document.getElementById('pin-change-ok').style.display='none',3000);
+    ['op','np','cp'].forEach(p=>[0,1,2,3].forEach(i=>document.getElementById(p+i).value=''));
+  } else if (type === 'bar') {
+    const np = [0,1,2,3].map(i=>document.getElementById('bp'+i).value).join('');
+    const errEl = document.getElementById('bar-pin-err');
+    if (np.length < 4) { errEl.textContent='⚠ Wpisz 4-cyfrowy PIN'; errEl.style.display='block'; return; }
+    errEl.style.display='none';
+    const newConfig = { ...CFG, barPin: np };
+    await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+    CFG = newConfig;
+    document.getElementById('bar-pin-ok').style.display='block';
+    document.getElementById('bar-pin-current').textContent = 'Aktualny PIN barmana: ****';
+    setTimeout(()=>document.getElementById('bar-pin-ok').style.display='none',3000);
+    [0,1,2,3].forEach(i=>document.getElementById('bp'+i).value='');
+  } else if (type === 'door') {
+    const np = [0,1,2,3].map(i=>document.getElementById('dp'+i).value).join('');
+    const errEl = document.getElementById('door-pin-err');
+    if (np.length < 4) { errEl.textContent='⚠ Wpisz 4-cyfrowy PIN'; errEl.style.display='block'; return; }
+    errEl.style.display='none';
+    const newConfig = { ...CFG, doorPin: np };
+    await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+    CFG = newConfig;
+    document.getElementById('door-pin-ok').style.display='block';
+    document.getElementById('door-pin-current').textContent = 'Aktualny PIN selekcjonera: ****';
+    setTimeout(()=>document.getElementById('door-pin-ok').style.display='none',3000);
+    [0,1,2,3].forEach(i=>document.getElementById('dp'+i).value='');
+  }
+}
+
+async function clearPin(type) {
+  if (!confirm(`Usunąć PIN ${type==='bar'?'barmana':'selekcjonera'}? Wymagany będzie PIN admina.`)) return;
+  const key = type === 'bar' ? 'barPin' : 'doorPin';
+  const newConfig = { ...CFG };
+  delete newConfig[key];
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+  CFG = newConfig;
+  document.getElementById(type === 'bar' ? 'bar-pin-current' : 'door-pin-current').textContent = 'Brak dedykowanego PIN — używany jest PIN admina.';
+  showToast('PIN usunięty.');
+}
+
+async function saveSMTP() {
+  const smtp = { host:document.getElementById('smtp-host').value.trim(), port:parseInt(document.getElementById('smtp-port').value), secure:document.getElementById('smtp-secure').value, user:document.getElementById('smtp-user').value.trim(), pass:document.getElementById('smtp-pass').value, appUrl:document.getElementById('smtp-appurl').value.trim() };
+  const newConfig = { ...CFG, smtp };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+  CFG = newConfig;
+  const st = document.getElementById('smtp-status');
+  st.style.display='block'; st.style.color='var(--success)'; st.textContent='✓ Zapisano.';
+  setTimeout(()=>st.style.display='none',3000);
+}
+async function testSMTP() {
+  const st = document.getElementById('smtp-status');
+  st.style.display='block'; st.style.color='var(--muted)'; st.textContent='⏳ Wysyłam...';
+  try {
+    const r = await fetch('/api/smtp/test', { method:'POST' });
+    const d = await r.json();
+    st.style.color = d.ok ? 'var(--success)' : 'var(--danger)';
+    st.textContent = d.ok ? `✓ Wysłano na ${CFG.smtp?.user}` : `✗ ${d.error}`;
+  } catch(e) { st.style.color='var(--danger)'; st.textContent='✗ Błąd połączenia.'; }
+}
+function loadSMTPForm() {
+  if (!CFG.smtp) return;
+  ['host','port','secure','user','pass'].forEach(k => { if(CFG.smtp[k]) document.getElementById('smtp-'+k).value=CFG.smtp[k]; });
+  if (CFG.smtp.appUrl) document.getElementById('smtp-appurl').value = CFG.smtp.appUrl;
+}
+
+async function resetSetup() {
+  if (!confirm('Na pewno zresetować konfigurację?')) return;
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...CFG,setupDone:false}) });
+  window.location.href='/';
+}
+
+function buildBar(chartId, labelsId, values, labels) {
+  const g = CFG.colorGold || '#c59a69';
+  const max = Math.max(...values, 1);
+  const bc = document.getElementById(chartId);
+  const lc = document.getElementById(labelsId);
+  if (!bc||!lc) return;
+  bc.innerHTML = values.map((v,i)=>`<div class="bar" style="height:${Math.round(v/max*100)}%;background:${i===values.length-1?g:'rgba(197,154,105,0.2)'}" title="${v}"></div>`).join('');
+  lc.innerHTML = labels.map(l=>`<span>${l}</span>`).join('');
+}
+
+async function loadEntryDays() {
+  const r = await fetch('/api/entry-days');
+  entryDays = await r.json();
+  renderEntryDays();
+}
+
+function renderEntryDays() {
+  const container = document.getElementById('entry-days-list');
+  if (!container) return;
+  if (entryDays.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:1.2rem;color:var(--muted);font-size:.82rem;border:1px dashed var(--border);border-radius:10px">Brak skonfigurowanych dni. Kliknij "Dodaj dzień" poniżej.</div>`;
+    return;
+  }
+  container.innerHTML = entryDays.map((day, i) => `
+    <div class="day-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem">
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <span style="background:rgba(197,154,105,.15);color:var(--gold);border-radius:6px;padding:.2rem .6rem;font-size:.72rem;font-weight:700">Dzień ${i+1}</span>
+          ${day.enabled!==false?'<span style="background:rgba(74,222,128,.1);color:var(--success);border-radius:6px;padding:.2rem .6rem;font-size:.72rem;font-weight:700">Aktywny</span>':'<span style="background:rgba(255,255,255,.06);color:var(--muted);border-radius:6px;padding:.2rem .6rem;font-size:.72rem;font-weight:700">Wyłączony</span>'}
+        </div>
+        <div style="display:flex;gap:.5rem;align-items:center">
+          <button class="tog ${day.enabled!==false?'on':''}" onclick="toggleEntryDay(${i})" style="width:36px;height:20px"></button>
+          <button onclick="removeEntryDay(${i})" class="btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem">
+        <div><label class="day-field-label">Data (opcjonalnie)</label><input type="date" class="day-input" value="${day.date||''}" onchange="updateEntryDay(${i},'date',this.value)"></div>
+        <div><label class="day-field-label">Dzień tygodnia</label><select class="day-input" onchange="updateEntryDay(${i},'weekday',this.value)"><option value="">— cyklicznie —</option>${['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'].map(d=>`<option value="${d}"${day.weekday===d?' selected':''}>${d}</option>`).join('')}</select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem">
+        <div><label class="day-field-label">Od godziny</label><input type="time" class="day-input" value="${day.timeFrom||'22:00'}" onchange="updateEntryDay(${i},'timeFrom',this.value)"></div>
+        <div><label class="day-field-label">Do godziny</label><input type="time" class="day-input" value="${day.timeTo||'23:00'}" onchange="updateEntryDay(${i},'timeTo',this.value)"></div>
+        <div><label class="day-field-label">Limit (∞ = brak)</label><input type="number" class="day-input" min="1" max="9999" value="${day.limit||''}" placeholder="∞" onchange="updateEntryDay(${i},'limit',this.value?parseInt(this.value):'')"></div>
+      </div>
+    </div>`).join('');
+}
+
+function addEntryDay() { entryDays.push({enabled:true,date:'',weekday:'Piątek',timeFrom:'22:00',timeTo:'23:00',limit:''}); renderEntryDays(); }
+function removeEntryDay(i) { if(!confirm('Usunąć?')) return; entryDays.splice(i,1); renderEntryDays(); }
+function toggleEntryDay(i) { entryDays[i].enabled=entryDays[i].enabled===false; renderEntryDays(); }
+function updateEntryDay(i,field,value) { entryDays[i][field]=value; }
+async function saveEntryDays() { await fetch('/api/entry-days',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entryDays)}); }
+
+async function addManualPoints(userId) {
+  const raw = document.getElementById('manual-pts-val').value;
+  const pts = parseInt(raw, 10);
+  const msgEl = document.getElementById('manual-pts-msg');
+  if (raw === '' || isNaN(pts)) {
+    msgEl.style.color = 'var(--danger)';
+    msgEl.textContent = '⚠ Wpisz liczbę punktów (np. 10 lub -5).';
+    msgEl.style.display = 'block';
+    return;
+  }
+  const desc = document.getElementById('manual-pts-desc').value || '';
+  try {
+    const r = await fetch(`/api/users/${userId}/points`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ points: pts, description: desc })
+    });
+    const data = await r.json();
+    if (data.ok) {
+      msgEl.style.color = 'var(--success)';
+      msgEl.textContent = `✓ ${pts > 0 ? '+' : ''}${pts} pkt. Teraz: ${data.user.points} pkt.`;
+      msgEl.style.display = 'block';
+      document.getElementById('manual-pts-val').value = '';
+      document.getElementById('manual-pts-desc').value = '';
+      loadUsers();
+    } else {
+      msgEl.style.color = 'var(--danger)';
+      msgEl.textContent = '⚠ ' + (data.error || 'Błąd.');
+      msgEl.style.display = 'block';
+    }
+  } catch(e) {
+    msgEl.style.color = 'var(--danger)';
+    msgEl.textContent = '⚠ Błąd połączenia: ' + e.message;
+    msgEl.style.display = 'block';
+  }
+}
+
+async function loadOnSite() {
+  try {
+    const r = await fetch('/api/on-site');
+    const data = await r.json();
+    const countEl = document.getElementById('onsite-count');
+    const listEl = document.getElementById('onsite-list');
+    if (!data.ok) { listEl.textContent = 'Błąd pobierania.'; return; }
+    countEl.textContent = data.count;
+    if (!data.guests.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:1.5rem;color:var(--muted)"><i class="fas fa-door-closed"></i> Brak gości na sali (ostatnie 3h)</div>';
+      return;
+    }
+    listEl.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:.5rem;padding:.5rem 0">' +
+      data.guests.map(g => {
+        const st = g.status || {icon:'⭐',label:'Standard',color:'#9a9a9a'};
+        return `<span class="badge" style="background:${st.color}22;color:${st.color};font-size:.75rem;padding:.3rem .7rem">${st.icon} ${escHtml(g.name)} · ${g.points} pkt</span>`;
+      }).join('') + '</div>';
+  } catch(e) { document.getElementById('onsite-list').textContent = 'Błąd.'; }
+}
+
+async function loadLivePromos() {
+  try {
+    const r = await fetch('/api/live-promos');
+    const promos = await r.json();
+    const el = document.getElementById('livepromos-list');
+    if (!promos.length) { el.innerHTML = '<p style="text-align:center;color:var(--muted);padding:1rem">Brak wysłanych promocji.</p>'; return; }
+    el.innerHTML = '<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Tytuł</th><th>Cel</th><th>Czas</th><th>Status</th><th>Akcje</th></tr></thead><tbody>' +
+      promos.map(p => {
+        const isActive = p.active && !p.expired;
+        const targetMap = {all:'Wszyscy',standard:'Standard+',member:'🥉 Klubowicz+',vip:'🥈 VIP+',diamond:'💎 Diamond'};
+        const remaining = p.remainingSeconds > 0 ? `${Math.floor(p.remainingSeconds/60)}m ${p.remainingSeconds%60}s` : '—';
+        return `<tr>
+          <td><strong>${escHtml(p.title)}</strong>${p.discount_percent?` <span class="badge badge-gold">${p.discount_percent}%</span>`:''}<br><span style="color:var(--muted);font-size:.75rem">${escHtml(p.description||'')}</span></td>
+          <td><span class="badge badge-gray">${targetMap[p.target_status]||p.target_status}</span></td>
+          <td style="font-size:.8rem">${p.valid_minutes} min${isActive?` <span style="color:var(--success)">(${remaining} pozostało)</span>`:''}</td>
+          <td>${isActive?'<span class="badge badge-green">● Aktywna</span>':'<span class="badge badge-gray">● Zakończona</span>'}</td>
+          <td>${isActive?`<button onclick="stopLivePromo(${p.id})" class="btn-danger btn-sm"><i class="fas fa-stop"></i> Zatrzymaj</button>`:''}</td>
+        </tr>`;
+      }).join('') + '</tbody></table></div>';
+  } catch(e) { document.getElementById('livepromos-list').innerHTML = '<p style="color:var(--danger)">Błąd.</p>'; }
+}
+
+async function sendLivePromo() {
+  const title = document.getElementById('lp-title').value.trim();
+  const errEl = document.getElementById('lp-error');
+  if (!title) { errEl.textContent = '⚠ Tytuł jest wymagany.'; errEl.style.display='block'; return; }
+  errEl.style.display='none';
+
+  // Jeśli jest zdjęcie — wgraj je najpierw
+  let image_path = null;
+  const imgInput = document.getElementById('lp-img-input');
+  if (imgInput.files[0]) {
+    try {
+      const fd = new FormData();
+      fd.append('logo', imgInput.files[0]);
+      fd.append('isLivePromo', '1');
+      const ur = await fetch('/api/upload-livepromo-img', { method: 'POST', body: fd });
+      const uj = await ur.json();
+      if (uj.ok) image_path = uj.path;
+    } catch(e) { console.warn('Upload zdjęcia nie powiódł się:', e); }
+  }
+
+  const body = {
+    title,
+    description: document.getElementById('lp-desc').value,
+    discount_percent: parseInt(document.getElementById('lp-pct').value) || 0,
+    valid_minutes: parseInt(document.getElementById('lp-mins').value) || 15,
+    target_status: document.getElementById('lp-target').value,
+    featured: document.getElementById('lp-featured').classList.contains('on') ? 1 : 0,
+    image_path,
+    points_reward: document.getElementById('lp-points-reward').value,
+  };
+  try {
+    const r = await fetch('/api/live-promos', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+    const d = await r.json();
+    if (d.ok) {
+      showToast('🔥 Promocja wysłana!');
+      document.getElementById('lp-title').value='';
+      document.getElementById('lp-desc').value='';
+      document.getElementById('lp-pct').value='';
+      document.getElementById('lp-mins').value='15';
+      document.getElementById('lp-featured').classList.remove('on');
+      document.getElementById('lp-points-reward').value='';
+      document.getElementById('lp-img-preview').style.display='none';
+      document.getElementById('lp-img-preview').src='';
+      document.getElementById('lp-img-input').value='';
+      loadLivePromos();
+      loadOnSite();
+    } else { errEl.textContent='⚠ '+(d.error||'Błąd.'); errEl.style.display='block'; }
+  } catch(e) { errEl.textContent='⚠ Błąd połączenia.'; errEl.style.display='block'; }
+}
+
+function previewLPImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('lp-img-preview');
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function stopLivePromo(id) {
+  await fetch(`/api/live-promos/${id}`, { method:'DELETE' });
+  showToast('Promocja zatrzymana.');
+  loadLivePromos();
+}
+
+// ==========================================
+// STATUS LEVELS EDITOR
+// ==========================================
+let statusLevels = [];
+
+async function loadStatusLevels() {
+  try {
+    const r = await fetch('/api/status-levels');
+    statusLevels = await r.json(); // zawiera Standard jako pierwszy
+  } catch(e) {
+    statusLevels = [
+      { key:'standard', label:'Standard', minPoints:0, icon:'⭐', multiplier:1, color:'#9a9a9a' },
+      { key:'member',   label:'Klubowicz', minPoints:20, icon:'🥉', multiplier:2, color:'#c59a69' },
+      { key:'vip',      label:'VIP',       minPoints:50, icon:'🥈', multiplier:3, color:'#a78bfa' },
+      { key:'diamond',  label:'Diamond',   minPoints:100, icon:'💎', multiplier:3, color:'#60d4f7' },
+    ];
+  }
+  renderStatusLevels();
+}
+
+function renderStatusLevels() {
+  const el = document.getElementById('status-levels-editor');
+  if (!el) return;
+  el.innerHTML = statusLevels.map((lvl, i) => {
+    const isStd = lvl.key === 'standard';
+    return `<div style="background:#1a1a24;border:1px solid ${isStd?'rgba(154,154,154,.25)':'var(--border)'};border-radius:10px;padding:.8rem;margin-bottom:.5rem">
+      <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem">
+        <span style="font-size:.7rem;font-weight:700;color:${isStd?'#555':'var(--muted)'};text-transform:uppercase;letter-spacing:.8px">${isStd?'⭐ Standard — poziom bazowy':'Poziom '+i}</span>
+        ${!isStd?`<button onclick="removeStatusLevel(${i})" class="btn-danger btn-sm" style="margin-left:auto"><i class="fas fa-trash"></i></button>`:''}
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:.4rem;margin-bottom:.4rem">
+        <div><label class="day-field-label">Nazwa</label><input type="text" class="day-input" value="${escHtml(lvl.label)}" oninput="updateSL(${i},'label',this.value)" placeholder="np. VIP"></div>
+        <div><label class="day-field-label">Ikona</label><input type="text" class="day-input" value="${escHtml(lvl.icon)}" oninput="updateSL(${i},'icon',this.value)" style="text-align:center;font-size:1.1rem"></div>
+        <div><label class="day-field-label">Min pkt${isStd?' <small style=color:#555>(=0)</small>':''}</label><input type="number" class="day-input" min="0" value="${lvl.minPoints}" ${isStd?'disabled style="opacity:.35"':''} oninput="updateSL(${i},'minPoints',parseInt(this.value)||0)"></div>
+        <div><label class="day-field-label">Mnożnik</label><input type="number" class="day-input" min="0.5" max="20" step="0.5" value="${lvl.multiplier}" oninput="updateSL(${i},'multiplier',parseFloat(this.value)||1)"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.6rem">
+        <label class="day-field-label" style="margin:0">Kolor:</label>
+        <div style="position:relative;width:26px;height:26px;border-radius:5px;overflow:hidden;border:1px solid #333;background:${lvl.color||'#9a9a9a'}" id="sl-cp-${i}">
+          <input type="color" value="${lvl.color||'#9a9a9a'}" oninput="updateSL(${i},'color',this.value);document.getElementById('sl-cp-${i}').style.background=this.value;document.getElementById('sl-hex-${i}').textContent=this.value" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%">
+        </div>
+        <code id="sl-hex-${i}" style="font-size:.7rem;color:#888">${lvl.color||'#9a9a9a'}</code>
+        <span style="margin-left:auto;font-size:.75rem" id="sl-prv-${i}">${lvl.icon} <strong style="color:${lvl.color||'#9a9a9a'}">${escHtml(lvl.label)}</strong>${!isStd?' &middot; '+lvl.minPoints+' pkt':''} &middot; x${lvl.multiplier}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateSL(i, field, value) {
+  statusLevels[i][field] = value;
+  const p = document.getElementById('sl-prv-'+i);
+  if (p) {
+    const l = statusLevels[i];
+    p.innerHTML = `${l.icon} <strong style="color:${l.color||'#9a9a9a'}">${escHtml(l.label)}</strong>${l.key!=='standard'?' &middot; '+l.minPoints+' pkt':''} &middot; x${l.multiplier}`;
+  }
+}
+
+function addStatusLevel() {
+  const nonStd = statusLevels.filter(l=>l.key!=='standard');
+  const lastPts = nonStd.length ? nonStd[nonStd.length-1].minPoints : 0;
+  statusLevels.push({ key:'level_'+Date.now(), label:'Nowy poziom', minPoints:lastPts+50, icon:'🏆', multiplier:2, color:'#c59a69' });
+  renderStatusLevels();
+}
+
+function removeStatusLevel(i) {
+  if (statusLevels[i]?.key === 'standard') return;
+  if (!confirm('Usunąć ten poziom?')) return;
+  statusLevels.splice(i, 1);
+  renderStatusLevels();
+}
+
+async function saveStatusLevels() {
+  const toSave = statusLevels.map(l => ({
+    key: l.key || ('lvl_'+Date.now()),
+    label: l.label || 'Poziom',
+    minPoints: l.key === 'standard' ? 0 : (parseInt(l.minPoints)||0),
+    icon: l.icon || '⭐',
+    multiplier: parseFloat(l.multiplier)||1,
+    color: l.color || '#9a9a9a'
+  }));
+  const r = await fetch('/api/status-levels', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(toSave) });
+  const d = await r.json();
+  if (!d.ok) showToast('⚠ BŁĄD ZAPISU STATUSÓW: ' + d.error);
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:var(--card);border:1px solid var(--gold);color:#fff;padding:.8rem 1.2rem;border-radius:10px;font-size:.85rem;z-index:9999;animation:fadeIn .2s ease;box-shadow:0 4px 20px rgba(0,0,0,.4)';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ==========================================
+// O KLUBIE — WYSIWYG EDITOR
+// ==========================================
+let onasQuill = null;
+
+function loadQuillScript() {
+  return new Promise((resolve) => {
+    if (window.Quill) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js';
+    s.onload = resolve;
+    document.head.appendChild(s);
+  });
+}
+
+async function initOnasEditor() {
+  await loadQuillScript();
+  document.getElementById('onas-label').value = CFG.onasLabel || '';
+  document.getElementById('onas-icon-input').value = CFG.onasIcon || 'fa-circle-info';
+  updateOnasIconPreview();
+  if (onasQuill) {
+    onasQuill.root.innerHTML = CFG.onasContent || '';
+    return;
+  }
+  onasQuill = new Quill('#onas-quill-editor', {
+    theme: 'snow',
+    placeholder: 'Napisz tutaj treść strony O klubie...',
+    modules: {
+      toolbar: [
+        [{ header: [1, 2, 3, false] }],
+        ['bold', 'italic', 'underline', 'strike'],
+        [{ color: [] }, { background: [] }],
+        [{ list: 'ordered' }, { list: 'bullet' }],
+        ['blockquote'],
+        ['link', 'image'],
+        [{ align: [] }],
+        ['clean']
+      ]
+    }
+  });
+  if (CFG.onasContent) onasQuill.root.innerHTML = CFG.onasContent;
+}
+
+function updateOnasIconPreview() {
+  const icon = document.getElementById('onas-icon-input').value.trim() || 'fa-circle-info';
+  document.getElementById('onas-icon-preview').innerHTML = `<i class="fa-solid ${escHtml(icon)}"></i>`;
+}
+
+async function saveOnasContent() {
+  const content = onasQuill ? onasQuill.root.innerHTML : '';
+  const label = document.getElementById('onas-label').value.trim() || 'O klubie';
+  const icon = document.getElementById('onas-icon-input').value.trim() || 'fa-circle-info';
+  const newConfig = { ...CFG, onasContent: content, onasLabel: label, onasIcon: icon };
+  await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newConfig) });
+  CFG = newConfig;
+  document.getElementById('onas-saved').style.display = 'block';
+  setTimeout(() => document.getElementById('onas-saved').style.display = 'none', 3000);
+  showToast('✓ Strona O klubie zapisana!');
+}
+
+document.getElementById('lp0').focus();
+</script>
+</body>
+</html>

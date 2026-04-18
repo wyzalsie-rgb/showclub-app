@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Admina — ShowClub App</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--gold:#c59a69;--bg:#0a0a0f;--card:#13131a;--border:#2a2a35;--text:#ffffff;--muted:#9a9a9a;--success:#4ade80;--danger:#f87171;--warning:#fbbf24;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+.sidebar{width:220px;flex-shrink:0;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:100vh;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+.sidebar-logo{padding:1.5rem 1.2rem 1rem;border-bottom:1px solid var(--border);}
+.sidebar-logo .club-name{font-size:1rem;font-weight:800;color:var(--gold);margin-top:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-logo .club-city{font-size:.7rem;color:var(--muted);}
+.sidebar-logo img{height:1.8rem;filter:brightness(10);margin-bottom:.3rem;}
+.nav-section{padding:.8rem 0;border-bottom:1px solid var(--border);}
+.nav-section-label{font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:.2rem 1.2rem .5rem;}
+.nav-item{display:flex;align-items:center;gap:.7rem;padding:.65rem 1.2rem;cursor:pointer;color:var(--muted);font-size:.88rem;font-weight:500;transition:all .15s;border-left:3px solid transparent;text-decoration:none;}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--text);}
+.nav-item.active{background:rgba(197,154,105,.1);color:var(--gold);border-left-color:var(--gold);}
+.nav-item i{width:16px;text-align:center;font-size:.9rem;}
+.sidebar-bottom{margin-top:auto;padding:1rem 1.2rem;border-top:1px solid var(--border);}
+.sidebar-version{font-size:.65rem;color:var(--muted);}
+.main{margin-left:220px;flex:1;padding:2rem;min-height:100vh;}
+.page-title{font-size:1.4rem;font-weight:800;margin-bottom:.3rem;}
+.page-sub{color:var(--muted);font-size:.85rem;margin-bottom:2rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.2rem;}
+.card h3{font-size:.9rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;}
+.card h3 i{color:var(--gold);font-size:.85rem;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;}
+.stat-val{font-size:2rem;font-weight:800;line-height:1;}
+.stat-label{font-size:.72rem;color:var(--muted);margin:.3rem 0;}
+.stat-change{font-size:.72rem;font-weight:600;}
+.up{color:var(--success);}
+.down{color:var(--danger);}
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;padding:.6rem .8rem;text-align:left;border-bottom:1px solid var(--border);}
+.data-table td{padding:.75rem .8rem;font-size:.85rem;border-bottom:1px solid var(--border);}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:rgba(255,255,255,.02);}
+.avatar{width:30px;height:30px;border-radius:50%;background:rgba(197,154,105,.2);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:var(--gold);}
+.badge{font-size:.65rem;padding:.2rem .55rem;border-radius:20px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:.3rem;}
+.badge-green{background:rgba(74,222,128,.12);color:var(--success);}
+.badge-red{background:rgba(248,113,113,.12);color:var(--danger);}
+.badge-yellow{background:rgba(251,191,36,.12);color:var(--warning);}
+.badge-gray{background:rgba(255,255,255,.08);color:var(--muted);}
+.tog{width:40px;height:22px;border-radius:11px;background:var(--border);position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0;}
+.tog.on{background:var(--gold);}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;}
+.tog.on::after{transform:translateX(18px);}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.35rem;}
+.field input,.field select,.field textarea{width:100%;background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.7rem .9rem;color:var(--text);font-size:.9rem;font-family:inherit;outline:none;transition:border-color .2s;}
+.field input:focus,.field select:focus{border-color:var(--gold);}
+.field input::placeholder{color:#444;}
+.field select option{background:#1a1a24;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.color-row{display:flex;align-items:center;gap:.7rem;}
+.cp{width:40px;height:40px;border-radius:8px;border:1.5px solid var(--border);cursor:pointer;flex-shrink:0;overflow:hidden;position:relative;}
+.cp input[type="color"]{position:absolute;inset:-4px;width:calc(100%+8px);height:calc(100%+8px);border:none;cursor:pointer;opacity:0;}
+.cv{flex:1;background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.7rem .9rem;color:var(--text);font-size:.9rem;font-family:inherit;outline:none;}
+.btn-gold{background:var(--gold);color:#000;border:none;border-radius:10px;padding:.7rem 1.4rem;font-size:.9rem;font-weight:700;cursor:pointer;transition:opacity .2s;display:inline-flex;align-items:center;gap:.4rem;}
+.btn-gold:hover{opacity:.9;}
+.btn-outline{background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:10px;padding:.7rem 1.4rem;font-size:.9rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;}
+.btn-outline:hover{border-color:#555;color:var(--text);}
+.btn-danger{background:rgba(248,113,113,.15);color:var(--danger);border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:.7rem 1.4rem;font-size:.9rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;}
+.btn-sm{padding:.3rem .6rem;font-size:.72rem;}
+.btn-row{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem;}
+.logo-drop{border:2px dashed var(--border);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;position:relative;transition:border-color .2s;}
+.logo-drop:hover{border-color:var(--gold);}
+.logo-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.logo-drop i{font-size:1.5rem;color:var(--muted);display:block;margin-bottom:.4rem;}
+.logo-drop p{font-size:.8rem;color:var(--muted);}
+.logo-current{max-height:50px;display:block;margin:.7rem auto 0;filter:brightness(10);}
+.section{display:none;}
+.section.active{display:block;}
+.pin-row{display:flex;gap:.5rem;}
+.pin-d{width:48px;height:54px;background:#1a1a24;border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-size:1.5rem;font-weight:800;text-align:center;outline:none;font-family:inherit;}
+.pin-d:focus{border-color:var(--gold);}
+.activity-item{display:flex;gap:.8rem;padding:.6rem 0;border-bottom:1px solid var(--border);}
+.activity-item:last-child{border-bottom:none;}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.35rem;}
+.act-text{font-size:.82rem;color:#ddd;line-height:1.4;}
+.act-time{font-size:.68rem;color:var(--muted);margin-top:.1rem;}
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:70px;}
+.bar{flex:1;border-radius:4px 4px 0 0;cursor:pointer;transition:opacity .15s;min-width:8px;}
+.bar:hover{opacity:.8;}
+.chart-labels{display:flex;gap:5px;margin-top:4px;}
+.chart-labels span{flex:1;text-align:center;font-size:.58rem;color:var(--muted);}
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2.5rem;width:340px;text-align:center;}
+.login-box .crown{font-size:2.5rem;margin-bottom:1rem;}
+.login-box h1{font-size:1.3rem;font-weight:800;margin-bottom:.3rem;}
+.login-box p{color:var(--muted);font-size:.82rem;margin-bottom:2rem;}
+.login-pin-row{display:flex;gap:.6rem;justify-content:center;margin-bottom:1.5rem;}
+.login-pin-d{width:54px;height:62px;background:#1a1a24;border:1.5px solid var(--border);border-radius:14px;color:var(--text);font-size:2rem;font-weight:800;text-align:center;outline:none;font-family:inherit;}
+.login-pin-d:focus{border-color:var(--gold);}
+#login-error{color:var(--danger);font-size:.8rem;margin-top:-.8rem;margin-bottom:1rem;display:none;}
+.notice{background:rgba(197,154,105,.07);border:1px solid rgba(197,154,105,.2);border-radius:10px;padding:.7rem 1rem;font-size:.8rem;color:#ccc;line-height:1.5;margin-bottom:1rem;}
+.notice i{color:var(--gold);margin-right:.3rem;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:900px){
+  .sidebar{width:60px;}
+  .sidebar .club-name,.sidebar .club-city,.nav-section-label,.nav-item span,.sidebar-version{display:none;}
+  .nav-item{padding:.65rem;justify-content:center;}
+  .main{margin-left:60px;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="crown">👑</div>
+    <h1>Panel Admina</h1>
+    <p>Wpisz PIN administratora aby kontynuować</p>
+    <div class="login-pin-row">
+      <input class="login-pin-d" id="lp0" type="password" inputmode="numeric" maxlength="1" oninput="loginPin(this,0)">
+      <input class="login-pin-d" id="lp1" type="password" inputmode="numeric" maxlength="1" oninput="loginPin(this,1)">
+      <input class="login-pin-d" id="lp2" type="password" inputmode="numeric" maxlength="1" oninput="loginPin(this,2)">
+      <input class="login-pin-d" id="lp3" type="password" inputmode="numeric" maxlength="1" oninput="loginPin(this,3)">
+    </div>
+    <div id="login-error">Nieprawidłowy PIN. Spróbuj ponownie.</div>
+    <button class="btn-gold" style="width:100%;justify-content:center" onclick="checkPin()">Zaloguj się</button>
+    <div style="margin-top:1rem"><a href="/" style="color:var(--muted);font-size:.78rem;text-decoration:none">← Wróć do aplikacji</a></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <img id="sb-logo" src="" onerror="this.style.display='none'">
+    <div class="club-name" id="sb-name">ShowClub™</div>
+    <div class="club-city" id="sb-city">Panel Administracyjny</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Główne</div>
+    <a class="nav-item active" onclick="showSection('dashboard')"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+    <a class="nav-item" onclick="showSection('entries')"><i class="fas fa-ticket"></i><span>Wejściówki</span></a>
+    <a class="nav-item" onclick="showSection('promos')"><i class="fas fa-tags"></i><span>Zniżki</span></a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Konfiguracja</div>
+    <a class="nav-item" onclick="showSection('club')"><i class="fas fa-building"></i><span>Dane klubu</span></a>
+    <a class="nav-item" onclick="showSection('appearance')"><i class="fas fa-palette"></i><span>Wygląd</span></a>
+    <a class="nav-item" onclick="showSection('features')"><i class="fas fa-sliders"></i><span>Funkcje</span></a>
+    <a class="nav-item" onclick="showSection('security')"><i class="fas fa-shield-halved"></i><span>Bezpieczeństwo</span></a>
+  </div>
+  <div class="sidebar-bottom">
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem">
+      <div style="width:28px;height:28px;border-radius:50%;background:rgba(197,154,105,.2);display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:var(--gold)">AD</div>
+      <span style="font-size:.8rem;font-weight:600">Admin</span>
+    </div>
+    <a href="/" style="display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.78rem;text-decoration:none;margin-bottom:.5rem"><i class="fas fa-arrow-left"></i><span>Wróć do aplikacji</span></a>
+    <div class="sidebar-version">ShowClub App v1.0</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="sec-dashboard" class="section active">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub" id="dash-sub">Witaj z powrotem!</div>
+    <div class="stat-grid" id="dash-stats">
+      <div class="stat-card"><div class="stat-val" id="ds-total">—</div><div class="stat-label">Wejściówek łącznie</div></div>
+      <div class="stat-card"><div class="stat-val" id="ds-pending">—</div><div class="stat-label">Nieaktywnych</div></div>
+      <div class="stat-card"><div class="stat-val" id="ds-active" style="color:var(--success)">—</div><div class="stat-label">Aktywnych teraz</div></div>
+      <div class="stat-card"><div class="stat-val" id="ds-expired" style="color:var(--muted)">—</div><div class="stat-label">Wygasłych</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.2rem">
+      <div class="card">
+        <h3><i class="fas fa-chart-bar"></i> Wejściówki — ostatnie 7 dni</h3>
+        <div class="bar-chart" id="bar-main"></div>
+        <div class="chart-labels" id="bar-main-labels"></div>
+      </div>
+      <div class="card">
+        <h3><i class="fas fa-bolt"></i> Ostatnia aktywność</h3>
+        <div id="dash-activity"><div style="color:var(--muted);font-size:.82rem;text-align:center;padding:1rem"><i class="fas fa-spinner fa-spin"></i></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEJŚCIÓWKI -->
+  <div id="sec-entries" class="section">
+    <div class="page-title">Wejściówki</div>
+    <div class="page-sub">Lista wszystkich pobranych i aktywowanych wejściówek.</div>
+
+    <div style="display:flex;gap:.8rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center">
+      <input id="tickets-search" placeholder="Szukaj po imieniu lub emailu..." oninput="filterTickets()"
+        style="flex:1;min-width:200px;background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.65rem .9rem;color:#fff;font-size:.88rem;font-family:inherit;outline:none">
+      <select id="tickets-filter" onchange="filterTickets()"
+        style="background:#1a1a24;border:1.5px solid var(--border);border-radius:10px;padding:.65rem .9rem;color:#fff;font-size:.88rem;font-family:inherit;outline:none">
+        <option value="all">Wszystkie</option>
+        <option value="pending">Nieaktywne</option>
+        <option value="active">Aktywne</option>
+        <option value="expired">Wygasłe</option>
+      </select>
+      <a href="/api/tickets/csv" class="btn-gold" style="text-decoration:none">
+        <i class="fas fa-download"></i> Eksport CSV
+      </a>
+      <button class="btn-outline" onclick="loadTickets()">
+        <i class="fas fa-rotate-right"></i> Odśwież
+      </button>
+    </div>
+
+    <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.2rem">
+      <div class="stat-card"><div class="stat-val" id="st-total">—</div><div class="stat-label">Wszystkich</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-pending">—</div><div class="stat-label">Nieaktywnych</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-active" style="color:var(--success)">—</div><div class="stat-label">Aktywnych teraz</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-expired" style="color:var(--muted)">—</div><div class="stat-label">Wygasłych</div></div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="overflow-x:auto">
+        <table class="data-table" id="tickets-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Imię</th>
+              <th>Email</th>
+              <th>Telefon</th>
+              <th>Pobrano</th>
+              <th>Aktywowano</th>
+              <th>Status</th>
+              <th>Akcje</th>
+            </tr>
+          </thead>
+          <tbody id="tickets-body">
+            <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">
+              <i class="fas fa-spinner fa-spin"></i> Ładowanie...
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="tickets-empty" style="display:none;text-align:center;padding:3rem;color:var(--muted)">
+      <i class="fas fa-ticket" style="font-size:2.5rem;margin-bottom:1rem;display:block;opacity:.3"></i>
+      <p>Brak wejściówek spełniających kryteria.</p>
+    </div>
+  </div>
+
+  <!-- ZNIŻKI -->
+  <div id="sec-promos" class="section">
+    <div class="page-title">Zniżki na barze</div>
+    <div class="page-sub">Zarządzaj promocjami dla członków klubu.</div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+      <button class="btn-gold" onclick="showAddPromo()"><i class="fas fa-plus"></i> Dodaj zniżkę</button>
+    </div>
+    <div class="card">
+      <table class="data-table">
+        <thead><tr><th>Nazwa</th><th>Cena promo</th><th>Użyto</th><th>Status</th><th>Aktywna</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Jägermeister + Red Bull</strong></td><td style="color:var(--gold);font-weight:700">20,00 zł</td><td>34</td><td><span class="badge badge-green">Aktywna</span></td><td><button class="tog on" onclick="this.classList.toggle('on')"></button></td></tr>
+          <tr><td><strong>Słodki / kwaśny</strong></td><td style="color:var(--gold);font-weight:700">18,00 zł</td><td>21</td><td><span class="badge badge-green">Aktywna</span></td><td><button class="tog on" onclick="this.classList.toggle('on')"></button></td></tr>
+          <tr><td><strong>Aperol Spritz</strong></td><td style="color:var(--gold);font-weight:700">20,00 zł</td><td>57</td><td><span class="badge badge-gray">Wyłączona</span></td><td><button class="tog" onclick="this.classList.toggle('on')"></button></td></tr>
+          <tr><td><strong>Wódka + Red Bull</strong></td><td style="color:var(--gold);font-weight:700">20,00 zł</td><td>18</td><td><span class="badge badge-green">Aktywna</span></td><td><button class="tog on" onclick="this.classList.toggle('on')"></button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card" id="add-promo-form" style="display:none">
+      <h3><i class="fas fa-plus-circle"></i> Nowa zniżka</h3>
+      <div class="field"><label>Nazwa zniżki</label><input type="text" placeholder="np. Aperol Spritz"></div>
+      <div class="field"><label>Opis</label><input type="text" placeholder="np. Idealny na letni wieczór"></div>
+      <div class="field-row">
+        <div class="field"><label>Cena promo (zł)</label><input type="number" placeholder="20"></div>
+        <div class="field"><label>Limit użyć / os.</label><input type="number" value="1"></div>
+      </div>
+      <div class="field"><label>Zdjęcie (URL)</label><input type="url" placeholder="https://..."></div>
+      <div class="btn-row">
+        <button class="btn-gold">Zapisz zniżkę</button>
+        <button class="btn-outline" onclick="document.getElementById('add-promo-form').style.display='none'">Anuluj</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DANE KLUBU -->
+  <div id="sec-club" class="section">
+    <div class="page-title">Dane klubu</div>
+    <div class="page-sub">Informacje widoczne w aplikacji.</div>
+    <div class="card">
+      <h3><i class="fas fa-building"></i> Podstawowe informacje</h3>
+      <div class="field"><label>Nazwa klubu</label><input id="s-clubName" type="text"></div>
+      <div class="field"><label>Tagline</label><input id="s-clubTagline" type="text"></div>
+      <div class="field-row">
+        <div class="field"><label>Miasto</label><input id="s-clubCity" type="text"></div>
+        <div class="field"><label>Minimalny wiek</label>
+          <select id="s-minAge"><option value="18">18 lat</option><option value="21">21 lat</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Adres</label><input id="s-clubAddress" type="text"></div>
+      <div class="field-row">
+        <div class="field"><label>Telefon</label><input id="s-clubPhone" type="tel"></div>
+        <div class="field"><label>E-mail</label><input id="s-clubEmail" type="email"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-link"></i> Linki zewnętrzne</h3>
+      <div class="field"><label>URL rezerwacji</label><input id="s-reservationUrl" type="url"></div>
+      <div class="field"><label>Facebook</label><input id="s-facebookUrl" type="url"></div>
+      <div class="field"><label>Instagram</label><input id="s-instagramUrl" type="url"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-gold" onclick="saveSection('club')"><i class="fas fa-save"></i> Zapisz zmiany</button>
+    </div>
+    <div id="club-saved" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> Zapisano!</div>
+  </div>
+
+  <!-- WYGLĄD -->
+  <div id="sec-appearance" class="section">
+    <div class="page-title">Wygląd aplikacji</div>
+    <div class="page-sub">Logo, zdjęcia i kolory.</div>
+    <div class="card">
+      <h3><i class="fas fa-image"></i> Logo i zdjęcie hero</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div>
+          <div class="logo-drop">
+            <input type="file" accept=".svg,.png,.jpg,.webp" onchange="uploadFile(this,'logo')">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p>Kliknij lub przeciągnij logo</p>
+          </div>
+          <img id="s-logoPreview" class="logo-current" src="" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <div class="logo-drop">
+            <input type="file" accept=".jpg,.jpeg,.png,.webp" onchange="uploadFile(this,'hero')">
+            <i class="fas fa-panorama"></i>
+            <p>Kliknij lub przeciągnij zdjęcie hero</p>
+          </div>
+          <div id="s-heroPreview" style="margin-top:.7rem;height:60px;border-radius:8px;background:center/cover;display:none"></div>
+        </div>
+      </div>
+      <div class="notice" style="margin-top:1rem"><i class="fas fa-info-circle"></i>Po wgraniu plików odśwież aplikację aby zobaczyć zmiany.</div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-palette"></i> Kolory</h3>
+      <div class="field"><label>Kolor główny (akcent)</label>
+        <div class="color-row">
+          <div class="cp" id="acp-gold"><input type="color" oninput="updateAdminColor('gold',this.value)"></div>
+          <input class="cv" id="acv-gold" oninput="updateAdminColorText('gold',this.value)" maxlength="7">
+        </div>
+      </div>
+      <div class="field"><label>Kolor tła</label>
+        <div class="color-row">
+          <div class="cp" id="acp-bg"><input type="color" oninput="updateAdminColor('bg',this.value)"></div>
+          <input class="cv" id="acv-bg" oninput="updateAdminColorText('bg',this.value)" maxlength="7">
+        </div>
+      </div>
+      <div class="field"><label>Kolor kart</label>
+        <div class="color-row">
+          <div class="cp" id="acp-card"><input type="color" oninput="updateAdminColor('card',this.value)"></div>
+          <input class="cv" id="acv-card" oninput="updateAdminColorText('card',this.value)" maxlength="7">
+        </div>
+      </div>
+      <div style="margin-top:.5rem">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:.5rem">Gotowe palety:</div>
+        <button class="btn-outline btn-sm" style="margin:.2rem;background:#c59a69;color:#000;border-color:#c59a69" onclick="applyAdminPalette('#c59a69','#000','#1c1c1e')">Złoto</button>
+        <button class="btn-outline btn-sm" style="margin:.2rem;background:#e63946;color:#fff;border-color:#e63946" onclick="applyAdminPalette('#e63946','#0d0d0d','#1a1a1a')">Czerwień</button>
+        <button class="btn-outline btn-sm" style="margin:.2rem;background:#7c3aed;color:#fff;border-color:#7c3aed" onclick="applyAdminPalette('#7c3aed','#09090f','#16162a')">Fiolet</button>
+        <button class="btn-outline btn-sm" style="margin:.2rem;background:#0ea5e9;color:#fff;border-color:#0ea5e9" onclick="applyAdminPalette('#0ea5e9','#020917','#0f1929')">Błękit</button>
+        <button class="btn-outline btn-sm" style="margin:.2rem;background:#10b981;color:#fff;border-color:#10b981" onclick="applyAdminPalette('#10b981','#011208','#0d1f18')">Zieleń</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-gold" onclick="saveSection('appearance')"><i class="fas fa-save"></i> Zapisz wygląd</button>
+    </div>
+    <div id="appearance-saved" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> Zapisano!</div>
+  </div>
+
+  <!-- FUNKCJE -->
+  <div id="sec-features" class="section">
+    <div class="page-title">Funkcje aplikacji</div>
+    <div class="page-sub">Włącz lub wyłącz dostępne funkcje.</div>
+    <div class="card">
+      <h3><i class="fas fa-sliders"></i> Dostępne funkcje</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--border)">
+        <div><div style="font-size:.9rem;font-weight:600">Darmowe wejście</div><div style="font-size:.75rem;color:var(--muted)">Wejście bez kolejki wybrany dzień</div></div>
+        <button class="tog" id="f-entry" onclick="this.classList.toggle('on')"></button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--border)">
+        <div><div style="font-size:.9rem;font-weight:600">Zniżki na barze</div><div style="font-size:.75rem;color:var(--muted)">Promocje na drinki</div></div>
+        <button class="tog" id="f-bar" onclick="this.classList.toggle('on')"></button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--border)">
+        <div><div style="font-size:.9rem;font-weight:600">Rezerwacja loży</div><div style="font-size:.75rem;color:var(--muted)">Link do systemu rezerwacji</div></div>
+        <button class="tog" id="f-rez" onclick="this.classList.toggle('on')"></button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem 0">
+        <div><div style="font-size:.9rem;font-weight:600">Wydarzenia</div><div style="font-size:.75rem;color:var(--muted)">Link do Facebook Events</div></div>
+        <button class="tog" id="f-events" onclick="this.classList.toggle('on')"></button>
+      </div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-door-open"></i> Darmowe wejście — ustawienia</h3>
+      <div class="field-row">
+        <div class="field"><label>Dzień tygodnia</label>
+          <select id="f-entryDay"><option>Piątek</option><option>Sobota</option><option>Piątek i Sobota</option><option>Każdy dzień</option></select>
+        </div>
+        <div class="field"><label>Do godziny</label><input id="f-entryUntil" type="time"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Czas aktywności kodu (minuty)</label><input id="f-entryMinutes" type="number" min="1" max="60"></div>
+        <div class="field"><label>Limit dni między wejściówkami</label><input id="f-daysLimit" type="number" min="1" max="30" value="7"></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-gold" onclick="saveSection('features')"><i class="fas fa-save"></i> Zapisz funkcje</button>
+    </div>
+    <div id="features-saved" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> Zapisano!</div>
+  </div>
+
+  <!-- BEZPIECZEŃSTWO -->
+  <div id="sec-security" class="section">
+    <div class="page-title">Bezpieczeństwo</div>
+    <div class="page-sub">PIN i konfiguracja SMTP.</div>
+    <div class="card">
+      <h3><i class="fas fa-lock"></i> Zmiana PIN-u admina</h3>
+      <div class="field"><label>Aktualny PIN</label>
+        <div class="pin-row">
+          <input class="pin-d" id="op0" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,0,'op')">
+          <input class="pin-d" id="op1" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,1,'op')">
+          <input class="pin-d" id="op2" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,2,'op')">
+          <input class="pin-d" id="op3" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,3,'op')">
+        </div>
+      </div>
+      <div class="field" style="margin-top:1rem"><label>Nowy PIN</label>
+        <div class="pin-row">
+          <input class="pin-d" id="np0" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,0,'np')">
+          <input class="pin-d" id="np1" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,1,'np')">
+          <input class="pin-d" id="np2" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,2,'np')">
+          <input class="pin-d" id="np3" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,3,'np')">
+        </div>
+      </div>
+      <div class="field" style="margin-top:1rem"><label>Potwierdź nowy PIN</label>
+        <div class="pin-row">
+          <input class="pin-d" id="cp0" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,0,'cp')">
+          <input class="pin-d" id="cp1" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,1,'cp')">
+          <input class="pin-d" id="cp2" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,2,'cp')">
+          <input class="pin-d" id="cp3" type="password" inputmode="numeric" maxlength="1" oninput="pinMov(this,3,'cp')">
+        </div>
+      </div>
+      <div id="pin-change-error" style="display:none;color:var(--danger);font-size:.8rem;margin-top:.5rem"></div>
+      <div class="btn-row"><button class="btn-gold" onclick="changePin()">Zmień PIN</button></div>
+      <div id="pin-change-ok" style="display:none;color:var(--success);font-size:.82rem;margin-top:.5rem"><i class="fas fa-check"></i> PIN zmieniony!</div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-envelope"></i> Konfiguracja SMTP</h3>
+      <p style="color:var(--muted);font-size:.82rem;margin-bottom:1.2rem;line-height:1.5">Dane do wysyłki emaili z wejściówkami.</p>
+      <div class="field"><label>Serwer SMTP</label><input id="smtp-host" type="text" placeholder="smtp.twojadomena.pl"></div>
+      <div class="field-row">
+        <div class="field"><label>Port</label>
+          <select id="smtp-port">
+            <option value="587">587 (TLS)</option>
+            <option value="465">465 (SSL)</option>
+            <option value="25">25</option>
+          </select>
+        </div>
+        <div class="field"><label>Szyfrowanie</label>
+          <select id="smtp-secure">
+            <option value="tls">TLS/STARTTLS</option>
+            <option value="ssl">SSL</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Login (email)</label><input id="smtp-user" type="email" placeholder="app@twojadomena.pl"></div>
+      <div class="field"><label>Hasło</label><input id="smtp-pass" type="password" placeholder="••••••••"></div>
+      <div class="field"><label>URL aplikacji</label><input id="smtp-appurl" type="url" placeholder="https://twojadomena.pl"></div>
+      <div class="btn-row">
+        <button class="btn-gold" onclick="saveSMTP()"><i class="fas fa-save"></i> Zapisz SMTP</button>
+        <button class="btn-outline" onclick="testSMTP()"><i class="fas fa-paper-plane"></i> Wyślij testowy email</button>
+      </div>
+      <div id="smtp-status" style="display:none;font-size:.82rem;margin-top:.7rem;line-height:1.5"></div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-triangle-exclamation"></i> Strefa niebezpieczna</h3>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Poniższe akcje są nieodwracalne.</p>
+      <button class="btn-danger" onclick="resetSetup()"><i class="fas fa-rotate-left"></i> Zresetuj konfigurację aplikacji</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+let CFG = {};
+let allTickets = [];
+
+// ==========================================
+// LOGIN
+// ==========================================
+async function checkPin() {
+  const pin = [0,1,2,3].map(i => document.getElementById('lp'+i).value).join('');
+  const r = await fetch('/api/config');
+  const cfg = await r.json();
+  if (pin === cfg.adminPin) {
+    document.getElementById('login-screen').style.display = 'none';
+    loadConfig();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    [0,1,2,3].forEach(i => document.getElementById('lp'+i).value = '');
+    document.getElementById('lp0').focus();
+  }
+}
+
+function loginPin(el, idx) {
+  el.value = el.value.replace(/\D/,'').slice(-1);
+  if (el.value && idx < 3) document.getElementById('lp'+(idx+1)).focus();
+  if (idx === 3 && el.value) checkPin();
+}
+
+// ==========================================
+// CONFIG
+// ==========================================
+async function loadConfig() {
+  const r = await fetch('/api/config');
+  CFG = await r.json();
+  applyToAdmin();
+  applyToForms();
+  loadSMTPForm();
+  loadDashboard();
+}
+
+function applyToAdmin() {
+  const g = CFG.colorGold || '#c59a69';
+  document.documentElement.style.setProperty('--gold', g);
+  if (CFG.logoPath) { document.getElementById('sb-logo').src = CFG.logoPath; }
+  document.getElementById('sb-name').textContent = CFG.clubName || 'Panel Admina';
+  document.getElementById('sb-city').textContent = CFG.clubCity || 'Panel Administracyjny';
+  document.getElementById('dash-sub').textContent = `Witaj z powrotem! Oto co dzieje się w ${CFG.clubName || 'klubie'}.`;
+  if (CFG.logoPath) { document.getElementById('s-logoPreview').src = CFG.logoPath; document.getElementById('s-logoPreview').style.display = 'block'; }
+  if (CFG.heroImage) { document.getElementById('s-heroPreview').style.backgroundImage = `url(${CFG.heroImage})`; document.getElementById('s-heroPreview').style.display = 'block'; }
+  setColorPicker('gold', g);
+  setColorPicker('bg', CFG.colorBg || '#000000');
+  setColorPicker('card', CFG.colorCard || '#1c1c1e');
+}
+
+function applyToForms() {
+  ['clubName','clubTagline','clubCity','clubAddress','clubPhone','clubEmail','reservationUrl','facebookUrl','instagramUrl'].forEach(f => {
+    const el = document.getElementById('s-' + f);
+    if (el) el.value = CFG[f] || '';
+  });
+  const minAgeEl = document.getElementById('s-minAge');
+  if (minAgeEl) minAgeEl.value = CFG.minAge || 18;
+  setToggle('f-entry', CFG.freeEntryEnabled);
+  setToggle('f-bar', CFG.barDiscountsEnabled !== false);
+  setToggle('f-rez', !!CFG.reservationUrl);
+  setToggle('f-events', !!CFG.facebookUrl);
+  const dayEl = document.getElementById('f-entryDay');
+  if (dayEl) dayEl.value = CFG.freeEntryDay || 'Piątek';
+  const untilEl = document.getElementById('f-entryUntil');
+  if (untilEl) untilEl.value = CFG.freeEntryUntil || '23:00';
+  const minEl = document.getElementById('f-entryMinutes');
+  if (minEl) minEl.value = CFG.freeEntryMinutes || 10;
+  const dlEl = document.getElementById('f-daysLimit');
+  if (dlEl) dlEl.value = CFG.ticketDaysLimit || 7;
+}
+
+function setToggle(id, val) {
+  const el = document.getElementById(id);
+  if (el) val ? el.classList.add('on') : el.classList.remove('on');
+}
+
+function setColorPicker(key, val) {
+  const cp = document.getElementById('acp-' + key);
+  const cv = document.getElementById('acv-' + key);
+  if (cp) { cp.style.background = val; cp.querySelector('input').value = val; }
+  if (cv) cv.value = val;
+}
+
+// ==========================================
+// DASHBOARD
+// ==========================================
+async function loadDashboard() {
+  try {
+    const r = await fetch('/api/tickets');
+    const tickets = await r.json();
+    const total = tickets.length;
+    const pending = tickets.filter(t => getTicketStatus(t) === 'pending').length;
+    const active = tickets.filter(t => getTicketStatus(t) === 'active').length;
+    const expired = tickets.filter(t => getTicketStatus(t) === 'expired').length;
+    document.getElementById('ds-total').textContent = total;
+    document.getElementById('ds-pending').textContent = pending;
+    document.getElementById('ds-active').textContent = active;
+    document.getElementById('ds-expired').textContent = expired;
+
+    // Ostatnia aktywność
+    const recent = [...tickets].sort((a,b) => (b.activated_at||b.created_at) - (a.activated_at||a.created_at)).slice(0,5);
+    const actEl = document.getElementById('dash-activity');
+    if (recent.length === 0) {
+      actEl.innerHTML = '<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:1rem">Brak aktywności</p>';
+    } else {
+      actEl.innerHTML = recent.map(t => {
+        const isActivated = !!t.activated_at;
+        const ts = isActivated ? t.activated_at : t.created_at;
+        const diff = Math.floor((Date.now() - ts) / 60000);
+        const timeAgo = diff < 1 ? 'przed chwilą' : diff < 60 ? `${diff} min temu` : `${Math.floor(diff/60)} godz. temu`;
+        const color = isActivated ? 'var(--gold)' : 'var(--success)';
+        const text = isActivated ? `${t.name} aktywował wejściówkę` : `${t.name} pobrał wejściówkę`;
+        return `<div class="activity-item">
+          <div class="act-dot" style="background:${color}"></div>
+          <div><div class="act-text">${escHtml(text)}</div><div class="act-time">${timeAgo}</div></div>
+        </div>`;
+      }).join('');
+    }
+
+    // Wykres 7 dni
+    const days = ['Pon','Wto','Śro','Czw','Pią','Sob','Ndz'];
+    const counts = Array(7).fill(0);
+    const now = Date.now();
+    tickets.forEach(t => {
+      const daysAgo = Math.floor((now - t.created_at) / 86400000);
+      if (daysAgo < 7) {
+        const dayOfWeek = new Date(t.created_at).getDay();
+        const idx = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+        counts[idx]++;
+      }
+    });
+    buildBar('bar-main','bar-main-labels', counts, days);
+  } catch(e) { console.error(e); }
+}
+
+// ==========================================
+// WEJŚCIÓWKI
+// ==========================================
+async function loadTickets() {
+  try {
+    const r = await fetch('/api/tickets');
+    allTickets = await r.json();
+    renderTickets(allTickets);
+    updateStats(allTickets);
+  } catch(e) {
+    document.getElementById('tickets-body').innerHTML =
+      `<tr><td colspan="8" style="text-align:center;color:var(--danger);padding:2rem"><i class="fas fa-triangle-exclamation"></i> Błąd ładowania.</td></tr>`;
+  }
+}
+
+function getTicketStatus(t) {
+  if (!t.activated_at) return 'pending';
+  const elapsed = (Date.now() - t.activated_at) / 1000;
+  return elapsed < (CFG.freeEntryMinutes || 10) * 60 ? 'active' : 'expired';
+}
+
+function statusBadge(status) {
+  const map = {
+    pending: `<span class="badge badge-gray"><i class="fas fa-clock"></i> Nieaktywna</span>`,
+    active:  `<span class="badge badge-green"><i class="fas fa-circle" style="font-size:.45rem"></i> Aktywna</span>`,
+    expired: `<span class="badge badge-red"><i class="fas fa-hourglass-end"></i> Wygasła</span>`
+  };
+  return map[status] || '';
+}
+
+function fmtDate(ts) {
+  if (!ts) return '<span style="color:#444">—</span>';
+  return new Date(ts).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function renderTickets(tickets) {
+  const tbody = document.getElementById('tickets-body');
+  const empty = document.getElementById('tickets-empty');
+  if (!tickets.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = tickets.map(t => {
+    const status = getTicketStatus(t);
+    const initials = t.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    return `<tr>
+      <td style="color:var(--muted);font-size:.78rem">#${t.id}</td>
+      <td><div style="display:flex;align-items:center;gap:.6rem"><div class="avatar">${initials}</div><strong>${escHtml(t.name)}</strong></div></td>
+      <td style="color:var(--muted);font-size:.82rem">${escHtml(t.email)}</td>
+      <td style="color:var(--muted);font-size:.82rem">${t.phone ? escHtml(t.phone) : '<span style="color:#444">—</span>'}</td>
+      <td style="font-size:.82rem">${fmtDate(t.created_at)}</td>
+      <td style="font-size:.82rem">${fmtDate(t.activated_at)}</td>
+      <td>${statusBadge(status)}</td>
+      <td><div style="display:flex;gap:.4rem">
+        <button onclick="copyToken('${t.token}')" class="btn-outline btn-sm" title="Kopiuj link"><i class="fas fa-link"></i></button>
+        <button onclick="deleteTicket(${t.id})" class="btn-danger btn-sm" title="Usuń"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateStats(tickets) {
+  document.getElementById('st-total').textContent = tickets.length;
+  document.getElementById('st-pending').textContent = tickets.filter(t=>getTicketStatus(t)==='pending').length;
+  document.getElementById('st-active').textContent = tickets.filter(t=>getTicketStatus(t)==='active').length;
+  document.getElementById('st-expired').textContent = tickets.filter(t=>getTicketStatus(t)==='expired').length;
+}
+
+function filterTickets() {
+  const search = document.getElementById('tickets-search').value.toLowerCase();
+  const filter = document.getElementById('tickets-filter').value;
+  const filtered = allTickets.filter(t => {
+    const matchSearch = !search || t.name.toLowerCase().includes(search) || t.email.toLowerCase().includes(search) || (t.phone&&t.phone.includes(search));
+    const matchFilter = filter === 'all' || getTicketStatus(t) === filter;
+    return matchSearch && matchFilter;
+  });
+  renderTickets(filtered);
+}
+
+async function deleteTicket(id) {
+  if (!confirm('Usunąć tę wejściówkę?')) return;
+  await fetch(`/api/ticket/${id}`, { method: 'DELETE' });
+  allTickets = allTickets.filter(t => t.id !== id);
+  renderTickets(allTickets);
+  updateStats(allTickets);
+  showToast('Wejściówka usunięta.');
+}
+
+function copyToken(token) {
+  const url = `${window.location.origin}/ticket.html?token=${token}`;
+  navigator.clipboard.writeText(url).then(() => showToast('Link skopiowany!'));
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:var(--card);border:1px solid var(--gold);color:#fff;padding:.8rem 1.2rem;border-radius:10px;font-size:.85rem;z-index:9999;animation:fadeIn .2s ease;box-shadow:0 4px 20px rgba(0,0,0,.4)';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ==========================================
+// SECTION NAV
+// ==========================================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (id === 'entries') loadTickets();
+  if (id === 'dashboard') loadDashboard();
+}
+
+// ==========================================
+// SAVE SECTIONS
+// ==========================================
+async function saveSection(section) {
+  let updates = {};
+  if (section === 'club') {
+    updates = {
+      clubName: document.getElementById('s-clubName').value,
+      clubTagline: document.getElementById('s-clubTagline').value,
+      clubCity: document.getElementById('s-clubCity').value,
+      clubAddress: document.getElementById('s-clubAddress').value,
+      clubPhone: document.getElementById('s-clubPhone').value,
+      clubEmail: document.getElementById('s-clubEmail').value,
+      minAge: parseInt(document.getElementById('s-minAge').value),
+      reservationUrl: document.getElementById('s-reservationUrl').value,
+      facebookUrl: document.getElementById('s-facebookUrl').value,
+      instagramUrl: document.getElementById('s-instagramUrl').value,
+    };
+  } else if (section === 'appearance') {
+    updates = {
+      colorGold: document.getElementById('acv-gold').value,
+      colorBg: document.getElementById('acv-bg').value,
+      colorCard: document.getElementById('acv-card').value,
+    };
+  } else if (section === 'features') {
+    updates = {
+      freeEntryEnabled: document.getElementById('f-entry').classList.contains('on'),
+      barDiscountsEnabled: document.getElementById('f-bar').classList.contains('on'),
+      freeEntryDay: document.getElementById('f-entryDay').value,
+      freeEntryUntil: document.getElementById('f-entryUntil').value,
+      freeEntryMinutes: parseInt(document.getElementById('f-entryMinutes').value),
+      ticketDaysLimit: parseInt(document.getElementById('f-daysLimit').value),
+    };
+  }
+  const newConfig = { ...CFG, ...updates };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+  CFG = newConfig;
+  const okEl = document.getElementById(section + '-saved');
+  if (okEl) { okEl.style.display = 'block'; setTimeout(()=>okEl.style.display='none',3000); }
+}
+
+async function uploadFile(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+  const fd = new FormData();
+  fd.append('logo', file);
+  if (type === 'hero') fd.append('isHero', '1');
+  const r = await fetch('/api/upload-logo', { method:'POST', body:fd });
+  const j = await r.json();
+  const newConfig = { ...CFG, [type==='hero'?'heroImage':'logoPath']: j.path };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+  CFG = newConfig;
+  if (type === 'logo') { document.getElementById('s-logoPreview').src = j.path; document.getElementById('s-logoPreview').style.display='block'; document.getElementById('sb-logo').src = j.path; }
+  else { document.getElementById('s-heroPreview').style.backgroundImage=`url(${j.path})`; document.getElementById('s-heroPreview').style.display='block'; }
+  showToast('Plik wgrany pomyślnie!');
+}
+
+// ==========================================
+// COLORS
+// ==========================================
+function updateAdminColor(key, val) {
+  document.getElementById('acp-'+key).style.background = val;
+  document.getElementById('acv-'+key).value = val;
+  if (key==='gold') document.documentElement.style.setProperty('--gold', val);
+}
+function updateAdminColorText(key, val) {
+  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+    document.getElementById('acp-'+key).style.background = val;
+    document.getElementById('acp-'+key).querySelector('input').value = val;
+    if (key==='gold') document.documentElement.style.setProperty('--gold', val);
+  }
+}
+function applyAdminPalette(gold, bg, card) {
+  ['gold','bg','card'].forEach((k,i)=>{
+    const v = [gold,bg,card][i];
+    updateAdminColor(k,v);
+    document.getElementById('acp-'+k).querySelector('input').value = v;
+  });
+}
+
+// ==========================================
+// PIN
+// ==========================================
+function pinMov(el, idx, prefix) {
+  el.value = el.value.replace(/\D/,'').slice(-1);
+  if (el.value && idx < 3) document.getElementById(prefix+(idx+1)).focus();
+}
+
+async function changePin() {
+  const old = [0,1,2,3].map(i=>document.getElementById('op'+i).value).join('');
+  const np  = [0,1,2,3].map(i=>document.getElementById('np'+i).value).join('');
+  const cp  = [0,1,2,3].map(i=>document.getElementById('cp'+i).value).join('');
+  const errEl = document.getElementById('pin-change-error');
+  if (old !== CFG.adminPin) { errEl.textContent='⚠ Aktualny PIN jest nieprawidłowy'; errEl.style.display='block'; return; }
+  if (np.length < 4) { errEl.textContent='⚠ Wpisz nowy 4-cyfrowy PIN'; errEl.style.display='block'; return; }
+  if (np !== cp) { errEl.textContent='⚠ Nowe PINy się nie zgadzają'; errEl.style.display='block'; return; }
+  errEl.style.display='none';
+  const newConfig = { ...CFG, adminPin: np };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+  CFG = newConfig;
+  document.getElementById('pin-change-ok').style.display='block';
+  setTimeout(()=>document.getElementById('pin-change-ok').style.display='none',3000);
+  ['op','np','cp'].forEach(p=>[0,1,2,3].forEach(i=>document.getElementById(p+i).value=''));
+}
+
+async function resetSetup() {
+  if (!confirm('Na pewno zresetować konfigurację?')) return;
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...CFG, setupDone:false}) });
+  window.location.href='/';
+}
+
+// ==========================================
+// SMTP
+// ==========================================
+async function saveSMTP() {
+  const smtp = {
+    host: document.getElementById('smtp-host').value.trim(),
+    port: parseInt(document.getElementById('smtp-port').value),
+    secure: document.getElementById('smtp-secure').value,
+    user: document.getElementById('smtp-user').value.trim(),
+    pass: document.getElementById('smtp-pass').value,
+    appUrl: document.getElementById('smtp-appurl').value.trim()
+  };
+  const newConfig = { ...CFG, smtp };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(newConfig) });
+  CFG = newConfig;
+  const st = document.getElementById('smtp-status');
+  st.style.display='block'; st.style.color='var(--success)'; st.textContent='✓ Ustawienia SMTP zapisane.';
+  setTimeout(()=>st.style.display='none',3000);
+}
+
+async function testSMTP() {
+  const st = document.getElementById('smtp-status');
+  st.style.display='block'; st.style.color='var(--muted)'; st.textContent='⏳ Wysyłam testowy email...';
+  try {
+    const r = await fetch('/api/smtp/test', { method:'POST' });
+    const d = await r.json();
+    st.style.color = d.ok ? 'var(--success)' : 'var(--danger)';
+    st.textContent = d.ok ? `✓ Email testowy wysłany na ${CFG.smtp?.user}` : `✗ Błąd: ${d.error}`;
+  } catch(e) {
+    st.style.color='var(--danger)'; st.textContent='✗ Błąd połączenia z serwerem.';
+  }
+}
+
+function loadSMTPForm() {
+  if (!CFG.smtp) return;
+  if (CFG.smtp.host) document.getElementById('smtp-host').value = CFG.smtp.host;
+  if (CFG.smtp.port) document.getElementById('smtp-port').value = CFG.smtp.port;
+  if (CFG.smtp.secure) document.getElementById('smtp-secure').value = CFG.smtp.secure;
+  if (CFG.smtp.user) document.getElementById('smtp-user').value = CFG.smtp.user;
+  if (CFG.smtp.pass) document.getElementById('smtp-pass').value = CFG.smtp.pass;
+  if (CFG.smtp.appUrl) document.getElementById('smtp-appurl').value = CFG.smtp.appUrl;
+}
+
+// ==========================================
+// CHARTS
+// ==========================================
+function buildBar(chartId, labelsId, values, labels) {
+  const g = CFG.colorGold || '#c59a69';
+  const max = Math.max(...values, 1);
+  const bc = document.getElementById(chartId);
+  const lc = document.getElementById(labelsId);
+  if (!bc||!lc) return;
+  bc.innerHTML = values.map((v,i)=>
+    `<div class="bar" style="height:${Math.round(v/max*100)}%;background:${i===values.length-1?g:'rgba(197,154,105,0.2)'}" title="${v}"></div>`
+  ).join('');
+  lc.innerHTML = labels.map(l=>`<span>${l}</span>`).join('');
+}
+
+function showAddPromo() {
+  const f = document.getElementById('add-promo-form');
+  f.style.display = f.style.display==='none' ? 'block' : 'none';
+}
+
+document.getElementById('lp0').focus();
+</script>
+</body>
+</html>

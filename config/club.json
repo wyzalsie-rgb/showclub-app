@@ -1,0 +1,99 @@
+{
+  "setupDone": true,
+  "clubName": "ShowClub",
+  "clubTagline": "Ekskluzywny klub muzyczny",
+  "clubCity": "Białystok",
+  "clubAddress": "Lipowa 9/21",
+  "clubPhone": "",
+  "clubEmail": "biuro@web.biz.pl",
+  "minAge": 18,
+  "colorGold": "#c59a69",
+  "colorBg": "#000",
+  "colorCard": "#1c1c1e",
+  "logoPath": "/img/logo.png",
+  "heroImage": "/img/logo.jpg",
+  "freeEntryEnabled": true,
+  "freeEntryDay": "Piątek",
+  "freeEntryUntil": "23:00",
+  "freeEntryMinutes": 10,
+  "reservationUrl": "https://showclub.pl/rezerwacje/",
+  "facebookUrl": "https://showclub.pl/rezerwacje/",
+  "instagramUrl": "https://www.instagram.com/show_bialystok/",
+  "adminPin": "2580",
+  "barDiscountsEnabled": true,
+  "smtp": {
+    "host": "smtp.jdm.pl",
+    "port": 587,
+    "secure": "tls",
+    "user": "app@showclub.pl",
+    "pass": "roF38xfZj9WWcKMC",
+    "appUrl": ""
+  },
+  "ticketDaysLimit": 7,
+  "entryDays": [
+    {
+      "enabled": true,
+      "date": "",
+      "weekday": "Sobota",
+      "timeFrom": "22:00",
+      "timeTo": "23:00",
+      "limit": 100
+    },
+    {
+      "enabled": true,
+      "date": "",
+      "weekday": "Piątek",
+      "timeFrom": "22:00",
+      "timeTo": "23:00",
+      "limit": 90
+    }
+  ],
+  "barPin": "2222",
+  "doorPin": "3333",
+  "colorHeader": "#1c1c1e",
+  "voucherMinutes": 30,
+  "pointsPerEntry": 1,
+  "pointsPerDiscount": 1,
+  "standardLevel": {
+    "key": "standard",
+    "label": "Gość",
+    "minPoints": 0,
+    "icon": "⭐",
+    "multiplier": 1,
+    "color": "#9a9a9a"
+  },
+  "statusLevels": [
+    {
+      "key": "member",
+      "label": "Klubowicz",
+      "minPoints": 50,
+      "icon": "🥉",
+      "multiplier": 2,
+      "color": "#c59a69"
+    },
+    {
+      "key": "vip",
+      "label": "VIP",
+      "minPoints": 100,
+      "icon": "🥈",
+      "multiplier": 3,
+      "color": "#a78bfa"
+    },
+    {
+      "key": "diamond",
+      "label": "Diamond",
+      "minPoints": 500,
+      "icon": "💎",
+      "multiplier": 5,
+      "color": "#60d4f7"
+    }
+  ],
+  "rezerwacjaEnabled": true,
+  "wydarzeniaEnabled": false,
+  "giftsEnabled": false,
+  "giftsTitle": "",
+  "giftsDesc": "",
+  "onasContent": "<p>To napisz coś o klubie</p>",
+  "onasLabel": "O klubie",
+  "onasIcon": "fa-circle-info"
+}

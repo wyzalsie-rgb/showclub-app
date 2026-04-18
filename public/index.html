@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShowClub App</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh;}
+.frame{width:390px;height:844px;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 40px 80px rgba(0,0,0,.7),0 0 0 1px #333;}
+.screen{display:none;flex-direction:column;height:100%;position:absolute;inset:0;overflow:hidden;}
+.screen.active{display:flex;}
+.content{flex:1;overflow-y:auto;}
+.content::-webkit-scrollbar{width:3px;}
+.content::-webkit-scrollbar-thumb{border-radius:2px;}
+.tab-bar{flex-shrink:0;background:#101010;display:flex;justify-content:space-around;padding:.75rem .5rem;border-top:1px solid #222;}
+.tab-bar a{text-decoration:none;display:flex;flex-direction:column;align-items:center;font-size:.65rem;gap:.2rem;cursor:pointer;color:#9a9a9a;}
+.tab-bar a i{font-size:1.2rem;}
+.tab-bar a.active{color:var(--gold);}
+.splash-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.35;}
+.splash-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 0%,rgba(0,0,0,.7) 100%);}
+.splash-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;flex:1;justify-content:center;gap:1rem;padding:1rem;}
+.splash-logo{height:3rem;filter:brightness(10);}
+.splash-tagline{font-family:'Playfair Display',serif;font-style:italic;font-size:1.1rem;text-align:center;}
+.splash-sub{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;text-align:center;color:#9a9a9a;}
+.splash-bottom{position:relative;z-index:2;width:100%;padding:1.5rem 2rem 2.5rem;display:flex;flex-direction:column;gap:.75rem;}
+.btn-main{display:block;text-align:center;padding:1rem;border-radius:14px;font-weight:800;font-size:1rem;border:none;cursor:pointer;width:100%;}
+.btn-outline{display:block;background:transparent;color:#fff;text-align:center;padding:1rem;border-radius:14px;font-weight:700;font-size:1rem;border:1.5px solid #333;cursor:pointer;width:100%;}
+.splash-terms{font-size:.65rem;text-align:center;line-height:1.5;color:#9a9a9a;}
+.age-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;}
+.age-icon{width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;}
+.age-no-msg{display:none;border-radius:12px;padding:1rem;text-align:center;margin-top:1rem;background:#1a0000;border:1px solid rgba(248,113,113,.3);}
+.method-wrap{flex:1;padding:1.5rem 2rem 2rem;display:flex;flex-direction:column;background:#000;}
+.method-top{display:flex;align-items:center;margin-bottom:1.5rem;}
+.back-circle{width:36px;height:36px;border-radius:50%;background:#1a1a1a;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.method-top h2{flex:1;text-align:center;font-size:1.1rem;font-weight:700;margin-right:36px;color:#fff;}
+.method-card{display:flex;align-items:center;gap:1rem;border:1.5px solid #222;border-radius:16px;padding:1.1rem 1.2rem;cursor:pointer;transition:border-color .2s;margin-bottom:.75rem;background:#111;}
+.method-card.selected{border-color:var(--gold);background:rgba(197,154,105,.05);}
+.method-card-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.method-card-text h3{font-size:.95rem;font-weight:700;color:#fff;}
+.method-card-text p{font-size:.75rem;color:#9a9a9a;}
+.method-check{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1.5px solid #333;display:flex;align-items:center;justify-content:center;font-size:.7rem;}
+.method-card.selected .method-check{color:#000;}
+.flow-wrap{flex:1;padding:1.5rem 2rem 2rem;display:flex;flex-direction:column;background:#000;}
+.flow-title{font-size:1.6rem;font-weight:800;margin-bottom:.4rem;color:#fff;}
+.flow-sub{font-size:.85rem;line-height:1.5;margin-bottom:1.5rem;color:#9a9a9a;}
+.input-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.4rem;display:block;color:#9a9a9a;}
+.phone-row{display:flex;gap:.5rem;margin-bottom:.5rem;}
+.flag-btn{background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:12px;padding:.85rem .8rem;color:#fff;font-size:.95rem;display:flex;align-items:center;gap:.4rem;cursor:pointer;}
+.field-input{width:100%;background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:12px;padding:.85rem 1rem;color:#fff;font-size:1rem;font-family:inherit;outline:none;transition:border-color .2s;}
+.field-input:focus{border-color:var(--gold);}
+.field-input::placeholder{color:#444;}
+.input-hint{font-size:.72rem;color:#9a9a9a;line-height:1.4;}
+.progress-dots{display:flex;justify-content:center;gap:.4rem;margin-bottom:1.2rem;}
+.pdot{width:6px;height:6px;border-radius:50%;background:#222;}
+.pdot.active{width:20px;border-radius:3px;}
+.code-digits{display:flex;gap:.6rem;justify-content:center;margin:1.5rem 0;}
+.code-digit{width:52px;height:60px;background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:12px;color:#fff;font-size:1.5rem;font-weight:800;text-align:center;outline:none;font-family:inherit;}
+.code-digit:focus{border-color:var(--gold);}
+.code-info-box{background:#111;border:1px solid #222;border-radius:10px;padding:.6rem 1rem;display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;}
+.code-change{margin-left:auto;font-size:.75rem;cursor:pointer;}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:auto;padding-top:1rem;}
+.key{background:#1a1a1a;border:none;border-radius:12px;padding:.85rem;color:#fff;font-size:1.1rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.key:active{background:#2a2a2a;}
+.key.empty{background:transparent;pointer-events:none;}
+.name-wrap{flex:1;padding:1.5rem 2rem 2rem;display:flex;flex-direction:column;background:#000;}
+.success-glow{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;}
+.app-header{text-align:center;padding:1.5rem 1rem 1rem;}
+.app-logo{height:2.5rem;}
+.nav-list{list-style:none;padding:0 1.2rem 1.5rem;}
+.nav-list li{margin-bottom:.6rem;}
+.nav-list a{display:flex;align-items:center;gap:.9rem;text-decoration:none;padding:1rem;border-radius:.25rem;cursor:pointer;color:#fff;transition:background .2s;}
+.nav-icon{font-size:1.3rem;width:28px;text-align:center;}
+.nav-text h3{font-size:.95rem;font-weight:800;}
+.nav-text p{font-size:.7rem;margin-top:.1rem;}
+.featured-banner{margin:0 1.2rem 1rem;border-radius:16px;overflow:hidden;position:relative;height:140px;cursor:pointer;flex-shrink:0;}
+.featured-banner-bg{position:absolute;inset:0;background-size:cover;background-position:center;}
+.featured-banner-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,.2) 100%);}
+.featured-banner-content{position:relative;z-index:2;padding:1rem;height:100%;display:flex;flex-direction:column;justify-content:space-between;}
+.featured-banner-badge{display:inline-flex;align-items:center;gap:.3rem;background:var(--gold);color:#000;border-radius:20px;padding:.2rem .6rem;font-size:.65rem;font-weight:800;width:fit-content;}
+.featured-banner-bottom{display:flex;align-items:flex-end;justify-content:space-between;}
+.featured-banner-name{font-size:1.1rem;font-weight:800;color:#fff;line-height:1.2;}
+.featured-banner-price{font-size:1.4rem;font-weight:800;color:var(--gold);}
+.featured-banner-desc{font-size:.72rem;color:rgba(255,255,255,.7);margin-top:.1rem;}
+.promo-tabs{display:flex;justify-content:center;gap:.5rem;margin-bottom:1rem;padding:0 1.5rem;}
+.promo-tabs button{border:none;padding:.5rem 1.2rem;border-radius:20px;font-weight:600;font-size:.85rem;cursor:pointer;}
+.promo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;padding:0 1.5rem 1.5rem;}
+.promo-card{position:relative;aspect-ratio:1/1.2;background-size:cover;background-position:center;border-radius:12px;overflow:hidden;cursor:pointer;background-color:#1c1c1e;}
+.promo-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 40%,rgba(0,0,0,.88) 100%);}
+.promo-card .price{position:absolute;z-index:2;top:.6rem;right:.6rem;color:#fff;font-size:1.1rem;font-weight:800;}
+.promo-card .pinfo{position:absolute;z-index:2;bottom:.6rem;left:.6rem;right:.6rem;}
+.promo-card .pinfo h3{font-size:.85rem;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.promo-card .pinfo p{font-size:.72rem;color:#9a9a9a;}
+.promo-card-empty{display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#9a9a9a;border:1.5px dashed #333;border-radius:12px;padding:2rem;text-align:center;}
+.detail-img{height:240px;background-size:cover;background-position:center;position:relative;flex-shrink:0;background-color:#1c1c1e;}
+.detail-back{position:absolute;top:1.2rem;left:1.2rem;background:rgba(0,0,0,.5);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;color:#fff;font-size:1rem;}
+.detail-img-price{position:absolute;top:1.2rem;right:1.2rem;font-size:1.8rem;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);}
+.detail-body{padding:1.5rem;}
+.detail-body h1{font-size:1.5rem;font-weight:800;margin-bottom:.4rem;}
+.detail-footer{padding:0 1.5rem 1.5rem;}
+.btn-gold{display:block;text-align:center;padding:1rem;border-radius:12px;font-weight:700;font-size:1rem;border:none;cursor:pointer;width:100%;}
+.voucher-box{background:#1c1c1e;border:1px solid #333;border-radius:16px;padding:1.5rem;text-align:center;margin:1rem 1.5rem;}
+.voucher-qr{width:160px;height:160px;border-radius:10px;margin:0 auto 1rem;display:block;}
+.voucher-timer{font-size:2.5rem;font-weight:800;letter-spacing:-1px;margin:.5rem 0;}
+.dw-img{height:200px;background-size:cover;background-position:center;position:relative;flex-shrink:0;}
+.dw-body{padding:1.5rem;flex:1;overflow-y:auto;}
+.timer-wrap{display:flex;justify-content:center;margin:1rem 0 2rem;}
+.timer-circle{width:260px;height:260px;border-radius:50%;background:url('https://images.unsplash.com/photo-1549488339-a9a3b6183353?w=600&q=80') center/cover;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.timer-circle::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.3);}
+.timer-num{font-size:4.5rem;font-weight:800;color:#fff;z-index:2;letter-spacing:-2px;}
+.status-box{text-align:center;}
+.progress-row{display:flex;align-items:center;gap:.6rem;}
+.progress-track{flex:1;height:5px;border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s linear;}
+.page-header{display:flex;align-items:center;justify-content:center;position:relative;padding:1.5rem 1.5rem 1rem;}
+.back-btn{position:absolute;left:1.5rem;top:50%;transform:translateY(-50%);color:#fff;background:none;border:none;font-size:1.1rem;cursor:pointer;}
+.page-header h2{font-size:1.1rem;font-weight:600;color:#fff;}
+.err-msg{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:.7rem 1rem;font-size:.82rem;color:#fca5a5;margin-bottom:.8rem;display:none;}
+.social-input{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;}
+.social-input input{flex:1;background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:12px;padding:.7rem 1rem;color:#fff;font-size:.85rem;font-family:inherit;outline:none;}
+.social-input input:focus{border-color:var(--gold);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+/* Karuzela featured */
+.featured-slider{position:relative;margin:0 1.2rem 1rem;overflow:hidden;border-radius:16px;}
+.featured-slides{display:flex;transition:transform .35s cubic-bezier(.4,0,.2,1);}
+.featured-slides .featured-banner{margin:0;flex:0 0 100%;border-radius:0;}
+.featured-dots{display:flex;justify-content:center;gap:.4rem;margin-top:.5rem;}
+.featured-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:all .2s;}
+.featured-dot.active{width:18px;border-radius:3px;background:var(--gold);}
+#onas-content h1,#onas-content h2,#onas-content h3{color:#fff;font-weight:800;margin:.8rem 0 .4rem;line-height:1.3;}
+#onas-content h1{font-size:1.4rem;}#onas-content h2{font-size:1.15rem;}#onas-content h3{font-size:1rem;}
+#onas-content p{margin-bottom:.8rem;color:#ccc;line-height:1.7;}
+#onas-content ul,#onas-content ol{padding-left:1.4rem;margin-bottom:.8rem;color:#ccc;line-height:1.7;}
+#onas-content li{margin-bottom:.3rem;}
+#onas-content a{color:var(--gold);text-decoration:underline;}
+#onas-content img{max-width:100%;border-radius:12px;margin:.5rem 0;display:block;}
+#onas-content blockquote{border-left:3px solid var(--gold);padding:.5rem 1rem;margin:.8rem 0;background:rgba(197,154,105,.07);border-radius:0 8px 8px 0;color:#aaa;font-style:italic;}
+#onas-content strong{color:#fff;font-weight:700;}
+#onas-content em{color:#bbb;}
+#onas-content hr{border:none;border-top:1px solid #2a2a35;margin:1rem 0;}
+</style>
+</head>
+<body>
+<div class="frame" id="app-frame">
+
+  <!-- SPLASH -->
+  <div id="s-splash" class="screen active" style="background:#000">
+    <div class="splash-bg" id="splash-bg"></div>
+    <div class="splash-vignette"></div>
+    <div class="splash-center">
+      <img class="splash-logo" id="splash-logo" src="" onerror="this.style.display='none'">
+      <div id="splash-name" style="display:none;font-weight:800;font-size:1.3rem"></div>
+      <div id="splash-tagline" class="splash-tagline" style="color:var(--gold)"></div>
+      <div id="splash-sub" class="splash-sub"></div>
+    </div>
+    <div class="splash-bottom">
+      <button class="btn-main" id="btn-create" onclick="go('age')">Utwórz konto</button>
+      <button class="btn-outline" onclick="go('method')">Mam już konto — zaloguj się</button>
+      <div class="splash-terms" id="splash-terms"></div>
+    </div>
+  </div>
+
+  <!-- AGE GATE -->
+  <div id="s-age" class="screen" style="background:#000">
+    <div class="age-wrap">
+      <div class="age-icon"><i class="fas fa-id-card" style="color:var(--gold)"></i></div>
+      <h1 style="font-size:1.8rem;font-weight:800;text-align:center;margin-bottom:.5rem">Weryfikacja wieku</h1>
+      <p id="age-desc" style="color:#9a9a9a;font-size:.9rem;text-align:center;line-height:1.6;margin-bottom:2.5rem"></p>
+      <div style="width:100%;display:flex;flex-direction:column;gap:.75rem">
+        <button class="btn-main" id="age-yes-btn" onclick="go('method')"></button>
+        <button class="btn-outline" onclick="showAgeNo()">✕ &nbsp; Nie spełniam wymogu</button>
+      </div>
+      <div id="age-no-box" class="age-no-msg"><p id="age-no-text" style="color:#f87171;font-size:.85rem;line-height:1.5"></p></div>
+      <p id="age-fine" style="color:#9a9a9a;font-size:.65rem;text-align:center;margin-top:1.5rem;line-height:1.6;padding:0 1rem"></p>
+    </div>
+    <div style="padding:0 2rem 2rem">
+      <button class="btn-outline" onclick="go('splash')" style="font-size:.85rem;padding:.75rem">← Wróć</button>
+    </div>
+  </div>
+
+  <!-- METHOD -->
+  <div id="s-method" class="screen">
+    <div class="method-wrap">
+      <div class="method-top">
+        <button class="back-circle" onclick="go('splash')"><i class="fas fa-chevron-left"></i></button>
+        <h2>Zaloguj się</h2>
+      </div>
+      <p style="font-size:.95rem;font-weight:600;color:#fff;margin-bottom:.5rem">Wybierz metodę logowania</p>
+      <p style="font-size:.82rem;color:#9a9a9a;margin-bottom:1.5rem;line-height:1.5">Wyślemy jednorazowy kod — bez hasła, szybko i bezpiecznie.</p>
+      <div class="method-card selected" id="card-sms" onclick="selectMethod('sms')">
+        <div class="method-card-icon" style="background:rgba(74,222,128,.1);color:#4ade80"><i class="fas fa-mobile-alt"></i></div>
+        <div class="method-card-text"><h3>Kod SMS</h3><p>6-cyfrowy kod na Twój telefon</p></div>
+        <div class="method-check" id="chk-sms" style="background:var(--gold);border-color:var(--gold)"><i class="fas fa-check" style="color:#000"></i></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;margin:.3rem 0"><div style="flex:1;height:1px;background:#222"></div><span style="color:#9a9a9a;font-size:.7rem">lub</span><div style="flex:1;height:1px;background:#222"></div></div>
+      <div class="method-card" id="card-email" onclick="selectMethod('email')">
+        <div class="method-card-icon" style="background:rgba(197,154,105,.12);color:var(--gold)"><i class="fas fa-envelope"></i></div>
+        <div class="method-card-text"><h3>Kod e-mail</h3><p>6-cyfrowy kod na Twój adres e-mail</p></div>
+        <div class="method-check" id="chk-email"><i class="fas fa-check"></i></div>
+      </div>
+      <div style="margin-top:auto;padding-top:1rem">
+        <button class="btn-main" id="method-btn" onclick="goMethod()">Dalej</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHONE -->
+  <div id="s-phone" class="screen">
+    <div class="flow-wrap">
+      <div class="method-top" style="margin-bottom:1rem">
+        <button class="back-circle" onclick="go('method')"><i class="fas fa-chevron-left"></i></button>
+        <h2 style="color:#fff;flex:1;text-align:center;margin-right:36px">Twój numer</h2>
+      </div>
+      <div class="progress-dots"><div class="pdot" style="background:#444"></div><div class="pdot active" style="background:var(--gold)"></div><div class="pdot"></div></div>
+      <p class="flow-title">Podaj numer telefonu</p>
+      <p class="flow-sub">Wyślemy jednorazowy kod SMS.</p>
+      <span class="input-label">Numer telefonu</span>
+      <div class="phone-row">
+        <button class="flag-btn">🇵🇱 <span style="color:#9a9a9a;font-size:.85rem">+48</span></button>
+        <input class="field-input" id="phone-input" type="tel" placeholder="500 000 000" maxlength="11" oninput="formatPhone(this)">
+      </div>
+      <div class="err-msg" id="phone-err"></div>
+      <p class="input-hint">Kod ważny przez 10 minut.</p>
+      <div style="margin-top:auto;padding-top:1rem">
+        <button class="btn-main" id="btn-send-sms" onclick="sendSMSCode()">Wyślij kod SMS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL -->
+  <div id="s-email" class="screen">
+    <div class="flow-wrap">
+      <div class="method-top" style="margin-bottom:1rem">
+        <button class="back-circle" onclick="go('method')"><i class="fas fa-chevron-left"></i></button>
+        <h2 style="color:#fff;flex:1;text-align:center;margin-right:36px">Twój e-mail</h2>
+      </div>
+      <div class="progress-dots"><div class="pdot" style="background:#444"></div><div class="pdot active" style="background:var(--gold)"></div><div class="pdot"></div></div>
+      <p class="flow-title">Podaj adres e-mail</p>
+      <p class="flow-sub">Wyślemy jednorazowy kod na Twój e-mail.</p>
+      <span class="input-label">Adres e-mail</span>
+      <input class="field-input" id="email-input" type="email" placeholder="twoj@email.pl" style="margin-bottom:.5rem">
+      <div class="err-msg" id="email-err"></div>
+      <p class="input-hint">Sprawdź folder SPAM. Kod ważny 10 minut.</p>
+      <div style="margin-top:auto;padding-top:1rem">
+        <button class="btn-main" id="btn-send-email" onclick="sendEmailCode()">Wyślij kod e-mail</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMS CODE -->
+  <div id="s-code" class="screen">
+    <div class="flow-wrap">
+      <div class="method-top" style="margin-bottom:1rem">
+        <button class="back-circle" onclick="go('phone')"><i class="fas fa-chevron-left"></i></button>
+        <h2 style="color:#fff;flex:1;text-align:center;margin-right:36px">Kod SMS</h2>
+      </div>
+      <div class="progress-dots"><div class="pdot" style="background:#444"></div><div class="pdot" style="background:#444"></div><div class="pdot active" style="background:var(--gold)"></div></div>
+      <p class="flow-title">Wpisz kod SMS</p>
+      <div class="code-info-box">
+        <i class="fas fa-mobile-alt" style="color:var(--gold)"></i>
+        <span style="font-size:.9rem;font-weight:600;color:#fff">+48 <span id="display-phone">500 000 000</span></span>
+        <span class="code-change" style="color:var(--gold)" onclick="go('phone')">Zmień</span>
+      </div>
+      <div class="err-msg" id="sms-code-err"></div>
+      <div class="code-digits">
+        <input class="code-digit" id="d0" maxlength="1" type="tel" oninput="digitInput(this,0,'d')" onpaste="handleCodePaste(event,'d')">
+        <input class="code-digit" id="d1" maxlength="1" type="tel" oninput="digitInput(this,1,'d')" onpaste="handleCodePaste(event,'d')">
+        <input class="code-digit" id="d2" maxlength="1" type="tel" oninput="digitInput(this,2,'d')" onpaste="handleCodePaste(event,'d')">
+        <input class="code-digit" id="d3" maxlength="1" type="tel" oninput="digitInput(this,3,'d')" onpaste="handleCodePaste(event,'d')">
+        <input class="code-digit" id="d4" maxlength="1" type="tel" oninput="digitInput(this,4,'d')" onpaste="handleCodePaste(event,'d')">
+        <input class="code-digit" id="d5" maxlength="1" type="tel" oninput="digitInput(this,5,'d')" onpaste="handleCodePaste(event,'d')">
+      </div>
+      <p style="color:#9a9a9a;font-size:.82rem;text-align:center">Nie otrzymałeś? <span style="color:var(--gold);cursor:pointer;font-weight:600" onclick="sendSMSCode()">Wyślij ponownie</span></p>
+      <div class="keypad" id="kp-sms"></div>
+    </div>
+  </div>
+
+  <!-- EMAIL CODE -->
+  <div id="s-email-code" class="screen">
+    <div class="flow-wrap">
+      <div class="method-top" style="margin-bottom:1rem">
+        <button class="back-circle" onclick="go('email')"><i class="fas fa-chevron-left"></i></button>
+        <h2 style="color:#fff;flex:1;text-align:center;margin-right:36px">Kod e-mail</h2>
+      </div>
+      <div class="progress-dots"><div class="pdot" style="background:#444"></div><div class="pdot" style="background:#444"></div><div class="pdot active" style="background:var(--gold)"></div></div>
+      <p class="flow-title">Wpisz kod z e-maila</p>
+      <div class="code-info-box">
+        <i class="fas fa-envelope" style="color:var(--gold)"></i>
+        <span id="display-email" style="font-size:.85rem;color:#fff;overflow:hidden;text-overflow:ellipsis"></span>
+        <span class="code-change" style="color:var(--gold)" onclick="go('email')">Zmień</span>
+      </div>
+      <div class="err-msg" id="email-code-err"></div>
+      <div class="code-digits">
+        <input class="code-digit" id="e0" maxlength="1" type="tel" oninput="digitInput(this,0,'e')" onpaste="handleCodePaste(event,'e')">
+        <input class="code-digit" id="e1" maxlength="1" type="tel" oninput="digitInput(this,1,'e')" onpaste="handleCodePaste(event,'e')">
+        <input class="code-digit" id="e2" maxlength="1" type="tel" oninput="digitInput(this,2,'e')" onpaste="handleCodePaste(event,'e')">
+        <input class="code-digit" id="e3" maxlength="1" type="tel" oninput="digitInput(this,3,'e')" onpaste="handleCodePaste(event,'e')">
+        <input class="code-digit" id="e4" maxlength="1" type="tel" oninput="digitInput(this,4,'e')" onpaste="handleCodePaste(event,'e')">
+        <input class="code-digit" id="e5" maxlength="1" type="tel" oninput="digitInput(this,5,'e')" onpaste="handleCodePaste(event,'e')">
+      </div>
+      <p style="color:#9a9a9a;font-size:.82rem;text-align:center">Nie otrzymałeś? <span style="color:var(--gold);cursor:pointer;font-weight:600" onclick="sendEmailCode()">Wyślij ponownie</span></p>
+      <div class="keypad" id="kp-email"></div>
+    </div>
+  </div>
+
+  <!-- NAME -->
+  <div id="s-name" class="screen">
+    <div class="name-wrap">
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+        <div style="width:80px;height:80px;border-radius:50%;background:rgba(197,154,105,.1);border:2px solid rgba(197,154,105,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2rem;color:var(--gold)">
+          <i class="fas fa-user"></i>
+        </div>
+        <h1 style="font-size:1.6rem;font-weight:800;text-align:center;margin-bottom:.5rem;color:#fff">Jak masz na imię?</h1>
+        <p style="color:#9a9a9a;font-size:.9rem;text-align:center;line-height:1.6;margin-bottom:2rem">Podaj imię lub pseudonim — pojawi się na Twojej wejściówce.</p>
+        <span class="input-label">Imię lub pseudonim</span>
+        <input class="field-input" id="name-input" type="text" placeholder="np. Dominik" style="margin-bottom:.5rem" maxlength="30">
+        <div class="err-msg" id="name-err"></div>
+      </div>
+      <button class="btn-main" onclick="saveName()">Dalej →</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="s-success" class="screen" style="background:#000">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center">
+      <div class="success-glow" style="background:rgba(74,222,128,.1);border:2px solid rgba(74,222,128,.3)">
+        <i class="fas fa-check" style="font-size:2.5rem;color:#4ade80"></i>
+      </div>
+      <h1 id="success-title" style="font-size:1.8rem;font-weight:800;color:#fff;margin-bottom:.7rem"></h1>
+      <p id="success-desc" style="color:#9a9a9a;font-size:.9rem;line-height:1.6;margin-bottom:2.5rem"></p>
+      <button class="btn-main" onclick="showKokpit()" style="width:100%">Przejdź do aplikacji →</button>
+    </div>
+  </div>
+
+  <!-- KOKPIT -->
+  <div id="s-kokpit" class="screen">
+    <div class="content" id="kokpit-content">
+      <div class="app-header">
+        <img class="app-logo" id="kokpit-logo" src="" onerror="this.style.display='none'">
+        <div id="kokpit-name-text" style="display:none;font-weight:800;font-size:1.3rem"></div>
+        <h1 id="kokpit-greeting" style="font-style:italic;margin:.5rem 0 .2rem"></h1>
+        <p id="kokpit-sub" style="color:#9a9a9a;font-size:.65rem"></p>
+        <!-- Mini status bar -->
+        <div id="kokpit-status-bar" style="display:none;margin-top:.6rem;background:#1a1a1a;border-radius:12px;padding:.6rem 1rem;display:flex;align-items:center;gap:.7rem">
+          <span id="kokpit-status-icon" style="font-size:1.2rem">⭐</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;margin-bottom:.3rem">
+              <span id="kokpit-status-label" style="font-size:.78rem;font-weight:700;color:#fff">Standard</span>
+              <span id="kokpit-status-pts" style="font-size:.78rem;font-weight:700;color:var(--gold)">0 pkt</span>
+            </div>
+            <div style="background:#0f0f0f;border-radius:20px;height:4px;overflow:hidden">
+              <div id="kokpit-status-fill" style="height:100%;border-radius:20px;background:var(--gold);transition:width .5s"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="featured-discount-wrap"></div>
+      <nav><ul class="nav-list" id="nav-list"></ul></nav>
+    </div>
+    <footer class="tab-bar">
+      <a class="active" onclick="go('kokpit')"><i class="fa-solid fa-power-off"></i><span>Start</span></a>
+      <a onclick="go('onas')"><i class="fa-solid fa-circle-info onas-tab-icon"></i><span class="onas-tab-label">O klubie</span></a>
+      <a onclick="go('dane')"><i class="fa-solid fa-user-secret"></i><span>Konto</span></a>
+    </footer>
+  </div>
+
+  <!-- ZNIZKI -->
+  <div id="s-znizki" class="screen">
+    <div class="content">
+      <div class="page-header">
+        <button class="back-btn" onclick="go('kokpit')"><i class="fas fa-chevron-left"></i></button>
+        <h2>Zniżki na barze</h2>
+      </div>
+      <div class="promo-tabs">
+        <button id="tab-dostepne" onclick="switchTab('dostepne')">Dostępne</button>
+        <button id="tab-zuzytte" onclick="switchTab('zuzytte')">Zużyte</button>
+      </div>
+      <div class="promo-grid" id="promo-grid-dostepne"></div>
+      <div class="promo-grid" id="promo-grid-zuzytte" style="display:none"></div>
+    </div>
+    <footer class="tab-bar">
+      <a onclick="go('kokpit')"><i class="fa-solid fa-house"></i><span>Kokpit</span></a>
+      <a onclick="go('onas')"><i class="fa-solid fa-circle-info onas-tab-icon"></i><span class="onas-tab-label">O klubie</span></a>
+      <a onclick="go('dane')"><i class="fa-solid fa-user-secret"></i><span>Konto</span></a>
+    </footer>
+  </div>
+
+  <!-- SZCZEGÓŁY ZNIŻKI -->
+  <div id="s-detale" class="screen">
+    <div class="content">
+      <div class="detail-img" id="detail-img">
+        <button class="detail-back" onclick="go('znizki')"><i class="fas fa-chevron-left"></i></button>
+        <div class="detail-img-price" id="detail-price"></div>
+      </div>
+      <div class="detail-body">
+        <h1 style="color: #fff;" id="detail-name"></h1>
+        <p id="detail-desc" style="color:#9a9a9a;font-size:.9rem;margin-bottom:1rem"></p>
+        <div id="detail-meta" style="font-size:.82rem;color:#9a9a9a;margin-bottom:1rem"></div>
+      </div>
+      <div class="detail-footer">
+        <div id="detail-msg" class="err-msg"></div>
+        <button class="btn-gold" id="detail-btn" onclick="claimDiscount()">
+          <i class="fas fa-ticket"></i> Pobierz voucher
+        </button>
+      </div>
+    </div>
+    <footer class="tab-bar">
+      <a onclick="go('kokpit')"><i class="fa-solid fa-house"></i><span>Kokpit</span></a>
+      <a onclick="go('onas')"><i class="fa-solid fa-circle-info onas-tab-icon"></i><span class="onas-tab-label">O klubie</span></a>
+      <a onclick="go('dane')"><i class="fa-solid fa-user-secret"></i><span>Konto</span></a>
+    </footer>
+  </div>
+
+  <!-- VOUCHER ZNIŻKI -->
+  <div id="s-voucher" class="screen">
+    <div class="content" style="padding:1.5rem">
+      <div class="page-header" style="padding:0 0 1rem">
+        <button class="back-btn" onclick="go('znizki')"><i class="fas fa-chevron-left"></i></button>
+        <h2>Twój voucher</h2>
+      </div>
+
+      <!-- PENDING — czeka na aktywację -->
+      <div id="voucher-pending" style="text-align:center;padding:1.5rem 0">
+        <div style="width:80px;height:80px;border-radius:50%;background:rgba(197,154,105,.1);border:2px solid rgba(197,154,105,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem;color:var(--gold)">
+          <i class="fas fa-ticket"></i>
+        </div>
+        <h2 id="voucher-name" style="font-size:1.2rem;font-weight:800;margin-bottom:.3rem"></h2>
+        <p id="voucher-price" style="color:var(--gold);font-size:1.4rem;font-weight:800;margin-bottom:.5rem"></p>
+        <p id="voucher-desc" style="color:#9a9a9a;font-size:.82rem;margin-bottom:1.2rem"></p>
+        <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:1rem;margin-bottom:1.2rem;text-align:left">
+          <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
+            <i class="fas fa-clock" style="color:var(--gold)"></i>
+            <span style="font-size:.85rem;font-weight:700;color:#fff">Jak to działa?</span>
+          </div>
+          <p style="font-size:.8rem;color:#9a9a9a;line-height:1.6">
+            1. Podejdź do baru<br>
+            2. Kliknij <strong style="color:#fff">Aktywuj przy barze</strong><br>
+            3. Pokaż QR kod barmanowi<br>
+            4. Masz <strong id="voucher-minutes-info" style="color:var(--gold)">30 minut</strong> na realizację
+          </p>
+        </div>
+        <div style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:12px;padding:.8rem;margin-bottom:1.5rem;font-size:.8rem;color:#fca5a5">
+          <i class="fas fa-triangle-exclamation"></i> Nie aktywuj z góry! Po aktywacji licznik nie zatrzymuje się.
+        </div>
+        <button class="btn-gold" id="voucher-activate-btn" onclick="activateVoucher()" style="width:100%">
+          <i class="fas fa-bolt"></i> Aktywuj przy barze
+        </button>
+      </div>
+
+      <!-- ACTIVE — aktywowany, pokazuje QR i timer -->
+      <div id="voucher-active" style="display:none;text-align:center">
+        <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);border-radius:20px;padding:.4rem 1rem;font-size:.82rem;font-weight:700;color:#4ade80;margin-bottom:1rem">
+          <span style="width:8px;height:8px;border-radius:50%;background:#4ade80;animation:pulse 1.5s infinite"></span>
+          Voucher aktywny
+        </div>
+        <div class="voucher-box">
+          <div id="voucher-loading-qr" style="color:#9a9a9a;font-size:.85rem;padding:2rem"><i class="fas fa-spinner fa-spin"></i> Generuję QR...</div>
+          <img id="voucher-qr-img" class="voucher-qr" src="" style="display:none" alt="QR">
+          <div class="voucher-timer" id="voucher-timer" style="color:var(--gold)">30:00</div>
+          <p style="color:#9a9a9a;font-size:.78rem">pozostało na realizację</p>
+        </div>
+        <h3 id="voucher-active-name" style="font-size:1rem;font-weight:800;margin:.5rem 0 .2rem"></h3>
+        <p id="voucher-active-price" style="color:var(--gold);font-size:1.1rem;font-weight:800"></p>
+        <p style="color:#9a9a9a;font-size:.82rem;margin-top:.5rem">Pokaż barmanowi ekran do zeskanowania</p>
+      </div>
+
+      <!-- USED — zrealizowany -->
+      <div id="voucher-used" style="display:none;text-align:center;padding:1rem 0">
+        <div style="width:80px;height:80px;border-radius:50%;background:rgba(74,222,128,.1);border:2px solid rgba(74,222,128,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem;color:#4ade80">
+          <i class="fas fa-check-double"></i>
+        </div>
+        <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:.4rem;color:#4ade80">Zrealizowano!</h2>
+        <p style="color:#9a9a9a;font-size:.9rem;line-height:1.5">Voucher został zrealizowany przez barmana.</p>
+        <button onclick="go('znizki')" style="margin-top:1.5rem;background:transparent;border:1.5px solid #333;border-radius:12px;padding:.9rem 2rem;color:#9a9a9a;font-size:.9rem;cursor:pointer">Wróć do zniżek</button>
+      </div>
+
+      <!-- EXPIRED — wygasł bez realizacji -->
+      <div id="voucher-expired" style="display:none;text-align:center;padding:1rem 0">
+        <div style="width:80px;height:80px;border-radius:50%;background:rgba(248,113,113,.1);border:2px solid rgba(248,113,113,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem;color:#f87171">
+          <i class="fas fa-hourglass-end"></i>
+        </div>
+        <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:.4rem;color:#f87171">Voucher wygasł</h2>
+        <p style="color:#9a9a9a;font-size:.9rem;line-height:1.5;margin-bottom:1.5rem">Czas na realizację minął. Wróć do listy zniżek i pobierz nowy.</p>
+        <button onclick="go('znizki')" style="background:transparent;border:1.5px solid #333;border-radius:12px;padding:.9rem 2rem;color:#9a9a9a;font-size:.9rem;cursor:pointer">Wróć do zniżek</button>
+      </div>
+    </div>
+    <footer class="tab-bar">
+      <a onclick="go('kokpit')"><i class="fa-solid fa-house"></i><span>Kokpit</span></a>
+      <a onclick="go('onas')"><i class="fa-solid fa-circle-info onas-tab-icon"></i><span class="onas-tab-label">O klubie</span></a>
+      <a onclick="go('dane')"><i class="fa-solid fa-user-secret"></i><span>Konto</span></a>
+    </footer>
+  </div>
+
+  <!-- DARMOWE WEJŚCIE -->
+  <div id="s-dw" class="screen">
+    <div class="content">
+      <div class="dw-img" id="dw-img">
+        <button class="detail-back" onclick="go('kokpit')"><i class="fas fa-chevron-left"></i></button>
+      </div>
+      <div class="dw-body">
+        <h1 id="dw-title" style="font-size:1.8rem;font-weight:800;margin-bottom:.7rem"></h1>
+        <p style="font-size:.85rem;line-height:1.5;margin-bottom:1.5rem;color:#9a9a9a">Wejdź do klubu za darmo — bez kolejki.</p>
+        <div id="dw-form-wrap">
+          <div class="err-msg" id="dw-msg"></div>
+          <button class="btn-gold" id="dw-submit" onclick="submitTicket()">
+            <i class="fas fa-envelope"></i> Wyślij link na email
+          </button>
+          <p style="color:#9a9a9a;font-size:.75rem;text-align:center;margin-top:.8rem" id="dw-email-info"></p>
+        </div>
+        <div id="dw-success" style="display:none;text-align:center;padding:1rem 0">
+          <div style="width:70px;height:70px;border-radius:50%;background:rgba(74,222,128,.1);border:2px solid rgba(74,222,128,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.8rem;color:#4ade80">
+            <i class="fas fa-check"></i>
+          </div>
+          <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:.5rem">Sprawdź email!</h3>
+          <p style="color:#9a9a9a;font-size:.85rem;line-height:1.6">Wysłaliśmy link aktywacyjny.<br>Kliknij go dopiero stojąc przy wejściu.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="tab-bar">
+      <a onclick="go('kokpit')"><i class="fa-solid fa-house"></i><span>Kokpit</span></a>
+      <a onclick="go('onas')"><i class="fa-solid fa-circle-info"></i><span class="onas-tab-label">O klubie</span></a>
+      <a onclick="go('dane')"><i class="fa-solid fa-user-secret"></i><span>Konto</span></a>
+    </footer>
+  </div>
+
+  <!-- AKTYWACJA WEJŚCIÓWKI -->
+  <div id="s-aktywacja" class="screen">
+    <div class="content" style="position:relative;min-height:100%">
+      <div style="height:200px;background:center/cover" id="akt-bg"></div>
+      <div style="padding:1.5rem"><h1 style="font-size:1.8rem;font-weight:800;margin-bottom:.7rem" id="akt-title"></h1></div>
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;z-index:10">
+        <div style="background:#1c1c1e;width:100%;padding:1.5rem;border-top-left-radius:20px;border-top-right-radius:20px">
+          <h2 style="font-size:1.4rem;font-weight:700;margin-bottom:.75rem">Aktywacja darmowego wejścia</h2>
+          <p style="color:#9a9a9a;font-size:.9rem;line-height:1.5;margin-bottom:1.5rem">Czy na pewno chcesz aktywować? Po aktywacji kod będzie ważny przez <strong id="akt-minutes" style="color:#fff">10</strong> minut.</p>
+          <button class="btn-gold" onclick="startTimer();go('aktywne')">Akceptuj</button>
+          <button onclick="go('dw')" style="width:100%;background:none;border:none;color:#9a9a9a;font-size:.85rem;padding:.8rem;cursor:pointer;margin-top:.4rem">Anuluj</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEJŚCIE AKTYWNE -->
+  <div id="s-aktywne" class="screen">
+    <div class="content" style="padding:1.5rem">
+      <div style="height:40px;position:relative;margin-bottom:.5rem">
+        <button class="back-btn" style="position:absolute;left:0;top:50%;transform:translateY(-50%)" onclick="go('kokpit')"><i class="fas fa-chevron-left"></i></button>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-circle"><span class="timer-num" id="t-display">10:00</span></div>
+      </div>
+      <div class="status-box">
+        <h1 id="t-title" style="font-size:1.6rem;font-weight:800;margin-bottom:.8rem"></h1>
+        <p id="t-status" style="font-size:1rem;font-weight:700;margin-bottom:.6rem;color:var(--gold)">Darmowe wejście aktywne</p>
+        <p style="color:#9a9a9a;font-size:.85rem;line-height:1.5;margin-bottom:1.5rem">Pokaż ten ekran obsłudze przy wejściu.</p>
+        <div class="progress-row">
+          <i class="fas fa-clock" style="color:#9a9a9a;font-size:1rem"></i>
+          <span style="font-size:.8rem;color:#9a9a9a;white-space:nowrap">Pozostało:</span>
+          <div class="progress-track" style="background:#1c1c1e">
+            <div class="progress-fill" id="t-bar" style="background:var(--gold)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="tab-bar">
+      <a onclick="go('kokpit')"><i class="fa-solid fa-house"></i><span>Kokpit</span></a>
+      <a><i class="fa-solid fa-circle-info"></i><span>O klubie</span></a>
+      <a onclick="go('dane')"><i class="fa-solid fa-user-secret"></i><span>Konto</span></a>
+    </footer>
+  </div>
+
+  <!-- O KLUBIE -->
+  <div id="s-onas" class="screen">
+    <div class="content">
+      <div class="page-header">
+        <button class="back-btn" onclick="go('kokpit')"><i class="fas fa-chevron-left"></i></button>
+        <h2 id="onas-tab-label">O klubie</h2>
+      </div>
+      <div id="onas-content" style="padding:0 1.2rem 2rem;color:#ddd;font-size:.9rem;line-height:1.7"></div>
+    </div>
+    <footer class="tab-bar" id="tab-bar-onas">
+      <a onclick="go('kokpit')"><i class="fa-solid fa-house"></i><span>Kokpit</span></a>
+      <a class="active"><i class="fa-solid fa-circle-info"></i><span id="onas-tab-btn-label">O klubie</span></a>
+      <a onclick="go('dane')"><i class="fa-solid fa-user-secret"></i><span>Konto</span></a>
+    </footer>
+  </div>
+
+  <!-- LIVE PROMO VOUCHER -->
+  <div id="s-live-voucher" class="screen">
+    <div class="content" style="padding:1.5rem">
+      <div class="page-header" style="padding:0 0 1rem">
+        <button class="back-btn" onclick="go('kokpit')"><i class="fas fa-chevron-left"></i></button>
+        <h2>🔥 Promocja na żywo</h2>
+      </div>
+
+      <!-- PENDING -->
+      <div id="lv-pending" style="text-align:center;padding:1.5rem 0">
+        <div style="width:80px;height:80px;border-radius:50%;background:rgba(248,113,113,.1);border:2px solid rgba(248,113,113,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem;color:#f87171">
+          <i class="fas fa-bolt"></i>
+        </div>
+        <h2 id="lv-name" style="font-size:1.2rem;font-weight:800;margin-bottom:.3rem"></h2>
+        <p id="lv-price" style="color:var(--gold);font-size:1.4rem;font-weight:800;margin-bottom:.5rem"></p>
+        <p id="lv-desc" style="color:#9a9a9a;font-size:.82rem;margin-bottom:1.2rem"></p>
+        <div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:1rem;margin-bottom:1.2rem;text-align:left">
+          <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
+            <i class="fas fa-clock" style="color:#f87171"></i>
+            <span style="font-size:.85rem;font-weight:700;color:#fff">Jak to działa?</span>
+          </div>
+          <p style="font-size:.8rem;color:#9a9a9a;line-height:1.6">
+            1. Podejdź do baru<br>
+            2. Kliknij <strong style="color:#fff">Aktywuj przy barze</strong><br>
+            3. Pokaż QR kod barmanowi<br>
+            4. Masz <strong id="lv-minutes-info" style="color:var(--gold)">15 minut</strong> na realizację
+          </p>
+        </div>
+        <div id="lv-timer-warn" style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:12px;padding:.8rem;margin-bottom:1.5rem;font-size:.8rem;color:#fca5a5">
+          <i class="fas fa-hourglass-half"></i> Promocja wygasa za: <strong id="lv-countdown">--:--</strong>
+        </div>
+        <button class="btn-gold" id="lv-activate-btn" onclick="activateLiveVoucher()" style="width:100%;background:#f87171;color:#fff">
+          <i class="fas fa-bolt"></i> Aktywuj przy barze
+        </button>
+      </div>
+
+      <!-- ACTIVE -->
+      <div id="lv-active" style="display:none;text-align:center">
+        <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:20px;padding:.4rem 1rem;font-size:.82rem;font-weight:700;color:#f87171;margin-bottom:1rem">
+          <span style="width:8px;height:8px;border-radius:50%;background:#f87171;animation:pulse 1.5s infinite"></span>
+          Promocja aktywna
+        </div>
+        <div class="voucher-box">
+          <div id="lv-loading-qr" style="color:#9a9a9a;font-size:.85rem;padding:2rem"><i class="fas fa-spinner fa-spin"></i> Generuję QR...</div>
+          <img id="lv-qr-img" class="voucher-qr" src="" style="display:none" alt="QR">
+          <div class="voucher-timer" id="lv-timer" style="color:#f87171">15:00</div>
+          <p style="color:#9a9a9a;font-size:.78rem">pozostało na realizację</p>
+        </div>
+        <h3 id="lv-active-name" style="font-size:1rem;font-weight:800;margin:.5rem 0 .2rem"></h3>
+        <p id="lv-active-price" style="color:var(--gold);font-size:1.1rem;font-weight:800"></p>
+        <p style="color:#9a9a9a;font-size:.82rem;margin-top:.5rem">Pokaż barmanowi ekran do zeskanowania</p>
+      </div>
+
+      <!-- USED -->
+      <div id="lv-used" style="display:none;text-align:center;padding:1rem 0">
+        <div style="width:80px;height:80px;border-radius:50%;background:rgba(74,222,128,.1);border:2px solid rgba(74,222,128,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem;color:#4ade80">
+          <i class="fas fa-check-double"></i>
+        </div>
+        <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:.4rem;color:#4ade80">Zrealizowano!</h2>
+        <p style="color:#9a9a9a;font-size:.9rem;line-height:1.5">Voucher został zrealizowany przez barmana.</p>
+        <button onclick="go('kokpit')" style="margin-top:1.5rem;background:transparent;border:1.5px solid #333;border-radius:12px;padding:.9rem 2rem;color:#9a9a9a;font-size:.9rem;cursor:pointer">Wróć do aplikacji</button>
+      </div>
+
+      <!-- EXPIRED -->
+      <div id="lv-expired" style="display:none;text-align:center;padding:1rem 0">
+        <div style="width:80px;height:80px;border-radius:50%;background:rgba(248,113,113,.1);border:2px solid rgba(248,113,113,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem;color:#f87171">
+          <i class="fas fa-hourglass-end"></i>
+        </div>
+        <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:.4rem;color:#f87171">Promocja wygasła</h2>
+        <p style="color:#9a9a9a;font-size:.9rem;line-height:1.5;margin-bottom:1.5rem">Czas na realizację minął. Zajrzyj później po nowe promocje!</p>
+        <button onclick="go('kokpit')" style="background:transparent;border:1.5px solid #333;border-radius:12px;padding:.9rem 2rem;color:#9a9a9a;font-size:.9rem;cursor:pointer">Wróć do aplikacji</button>
+      </div>
+    </div>
+    <footer class="tab-bar">
+      <a onclick="go('kokpit')"><i class="fa-solid fa-house"></i><span>Kokpit</span></a>
+      <a onclick="go('onas')"><i class="fa-solid fa-circle-info onas-tab-icon"></i><span class="onas-tab-label">O klubie</span></a>
+      <a onclick="go('dane')"><i class="fa-solid fa-user-secret"></i><span>Konto</span></a>
+    </footer>
+  </div>
+
+  <!-- MOJE DANE -->
+  <div id="s-dane" class="screen">
+    <div class="content" style="padding:1.5rem">
+      <div class="page-header" style="padding-left:0;padding-right:0">
+        <button class="back-btn" onclick="go('kokpit')"><i class="fas fa-chevron-left"></i></button>
+        <h2>Moje konto</h2>
+      </div>
+
+      <!-- STATUS I PUNKTY -->
+      <div id="status-card" style="background:#1a1a1a;border-radius:16px;padding:1.2rem;margin-bottom:1rem;display:none">
+        <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem">
+          <div id="status-icon" style="font-size:2rem">⭐</div>
+          <div style="flex:1">
+            <div id="status-label" style="font-size:1.1rem;font-weight:800;color:#fff">Standard</div>
+            <div id="status-points" style="font-size:.82rem;color:#9a9a9a">0 punktów</div>
+          </div>
+          <div id="status-multiplier" style="background:rgba(197,154,105,.15);border-radius:20px;padding:.3rem .8rem;font-size:.78rem;font-weight:700;color:var(--gold)">x1</div>
+        </div>
+        <!-- Pasek postępu -->
+        <div id="status-progress-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:.68rem;color:#9a9a9a;margin-bottom:.4rem">
+            <span id="status-progress-from"></span>
+            <span id="status-progress-to"></span>
+          </div>
+          <div style="background:#0f0f0f;border-radius:20px;height:6px;overflow:hidden">
+            <div id="status-progress-fill" style="height:100%;border-radius:20px;background:var(--gold);transition:width .5s"></div>
+          </div>
+          <div id="status-next-label" style="text-align:center;font-size:.7rem;color:#9a9a9a;margin-top:.4rem"></div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <div style="position:relative;width:90px;margin:0 auto">
+          <div id="avatar-display" style="width:90px;height:90px;border-radius:50%;background:rgba(197,154,105,.2);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:var(--gold);overflow:hidden">
+            <span id="avatar-initials">?</span>
+            <img id="avatar-img" src="" style="display:none;width:100%;height:100%;object-fit:cover" alt="">
+          </div>
+          <label for="avatar-upload" style="position:absolute;bottom:0;right:0;width:28px;height:28px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid #000">
+            <i class="fas fa-camera" style="font-size:.7rem;color:#000"></i>
+          </label>
+          <input type="file" id="avatar-upload" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+        </div>
+        <p style="color:#9a9a9a;font-size:.72rem;margin-top:.5rem">Kliknij ikonę aparatu aby zmienić zdjęcie</p>
+      </div>
+      <div style="background:#1a1a1a;border-radius:12px;margin-bottom:.7rem;padding:.9rem 1rem;display:flex;align-items:center;gap:.9rem">
+        <i class="fas fa-user" style="color:var(--gold);font-size:1rem"></i>
+        <span id="dane-name" style="color:#fff;font-size:.9rem">—</span>
+      </div>
+      <div style="background:#1a1a1a;border-radius:12px;margin-bottom:.7rem;padding:.9rem 1rem;display:flex;align-items:center;gap:.9rem">
+        <i class="fas fa-envelope" style="color:var(--gold);font-size:1rem"></i>
+        <span id="dane-email" style="color:#fff;font-size:.9rem">—</span>
+      </div>
+      <div style="background:#1a1a1a;border-radius:12px;margin-bottom:1.2rem;padding:.9rem 1rem;display:flex;align-items:center;gap:.9rem">
+        <i class="fas fa-phone" style="color:var(--gold);font-size:1rem"></i>
+        <span id="dane-phone" style="color:#9a9a9a;font-size:.9rem">Brak</span>
+      </div>
+      <span class="input-label" style="display:block;margin-bottom:.4rem">Imię / pseudonim</span>
+      <input id="edit-name" type="text" placeholder="Nowe imię lub pseudonim" style="width:100%;background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:12px;padding:.85rem 1rem;color:#fff;font-size:.95rem;font-family:inherit;outline:none;margin-bottom:.8rem">
+      <span class="input-label" style="display:block;margin-bottom:.4rem">Numer telefonu</span>
+      <input id="edit-phone" type="tel" placeholder="+48 500 000 000" style="width:100%;background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:12px;padding:.85rem 1rem;color:#fff;font-size:.95rem;font-family:inherit;outline:none;margin-bottom:1.2rem">
+      <p style="font-size:.82rem;font-weight:700;color:#fff;margin-bottom:.7rem">Social media <span style="color:#9a9a9a;font-weight:400">(opcjonalnie)</span></p>
+      <div class="social-input"><i class="fab fa-facebook" style="color:#1877f2;width:20px;font-size:1.1rem;flex-shrink:0"></i><input id="edit-fb" type="url" placeholder="https://facebook.com/..."></div>
+      <div class="social-input"><i class="fab fa-instagram" style="color:#e1306c;width:20px;font-size:1.1rem;flex-shrink:0"></i><input id="edit-ig" type="url" placeholder="https://instagram.com/..."></div>
+      <div class="social-input"><i class="fab fa-youtube" style="color:#ff0000;width:20px;font-size:1.1rem;flex-shrink:0"></i><input id="edit-yt" type="url" placeholder="https://youtube.com/..."></div>
+      <div class="social-input"><i class="fab fa-tiktok" style="color:#fff;width:20px;font-size:1.1rem;flex-shrink:0"></i><input id="edit-tt" type="url" placeholder="https://tiktok.com/..."></div>
+      <div class="err-msg" id="dane-err"></div>
+      <div id="dane-ok" style="display:none;color:#4ade80;font-size:.82rem;margin-bottom:.5rem"><i class="fas fa-check"></i> Zapisano!</div>
+      <button class="btn-gold" onclick="saveProfile()" style="width:100%;margin-bottom:.8rem;margin-top:.5rem">Zapisz zmiany</button>
+      <button onclick="logout()" style="width:100%;background:transparent;border:1.5px solid #333;border-radius:12px;padding:.9rem;color:#9a9a9a;font-size:.9rem;cursor:pointer">
+        <i class="fas fa-sign-out-alt"></i> Wyloguj się
+      </button>
+    </div>
+    <footer class="tab-bar">
+      <a onclick="go('kokpit')"><i class="fa-solid fa-house"></i><span>Kokpit</span></a>
+      <a onclick="go('onas')"><i class="fa-solid fa-circle-info onas-tab-icon"></i><span class="onas-tab-label">O klubie</span></a>
+      <a class="active"><i class="fa-solid fa-user-secret"></i><span>Konto</span></a>
+    </footer>
+  </div>
+
+</div>
+<script>
+let CFG = {};
+let USER = null;
+let currentMethod = 'sms';
+let timerInterval = null;
+let remainingTime = 600;
+let totalTime = 600;
+let allDiscounts = [];
+let myVouchers = [];
+let currentDiscount = null;
+let currentVoucherToken = null;
+let voucherTimerInterval = null;
+let voucherPollInterval = null;
+
+async function init() {
+  const r = await fetch('/api/config');
+  CFG = await r.json();
+  applyConfig();
+  buildKeypad('kp-sms','d');
+  buildKeypad('kp-email','e');
+  const me = await fetch('/api/auth/me');
+  const meData = await me.json();
+  if (meData.ok) {
+    USER = meData.user;
+    updateAvatar();
+    showKokpit();
+  }
+}
+
+function updateAvatar() {
+  if (!USER) return;
+  if (USER.avatar) {
+    document.getElementById('avatar-img').src = USER.avatar + '?t=' + Date.now();
+    document.getElementById('avatar-img').style.display = 'block';
+    document.getElementById('avatar-initials').style.display = 'none';
+  } else {
+    document.getElementById('avatar-initials').textContent = (USER.name||'?')[0].toUpperCase();
+    document.getElementById('avatar-img').style.display = 'none';
+    document.getElementById('avatar-initials').style.display = 'block';
+  }
+}
+
+function applyConfig() {
+  const g = CFG.colorGold || '#c59a69';
+  document.documentElement.style.setProperty('--gold', g);
+  document.getElementById('app-frame').style.background = CFG.colorBg || '#000';
+  if (CFG.heroImage) document.getElementById('splash-bg').style.backgroundImage = `url(${CFG.heroImage})`;
+  if (CFG.logoPath) {
+    document.getElementById('splash-logo').src = CFG.logoPath;
+    document.getElementById('splash-logo').style.display = 'block';
+  } else {
+    document.getElementById('splash-name').textContent = CFG.clubName;
+    document.getElementById('splash-name').style.display = 'block';
+    document.getElementById('splash-name').style.color = g;
+  }
+  document.getElementById('splash-tagline').textContent = CFG.clubTagline || '';
+  document.getElementById('splash-tagline').style.color = g;
+  document.getElementById('splash-sub').textContent = CFG.clubCity || '';
+  document.getElementById('btn-create').style.background = g;
+  document.getElementById('btn-create').style.color = '#000';
+  document.getElementById('splash-terms').innerHTML = `Kontynuując, akceptujesz <span style="color:${g}">Regulamin</span> i <span style="color:${g}">Politykę prywatności</span> ${CFG.clubName}`;
+  document.getElementById('method-btn').style.background = g;
+  const age = CFG.minAge || 18;
+  document.getElementById('age-desc').textContent = `${CFG.clubName} jest przeznaczony wyłącznie dla osób które ukończyły ${age} lat.`;
+  document.getElementById('age-yes-btn').textContent = `✓   Mam ukończone ${age} lat`;
+  document.getElementById('age-yes-btn').style.background = g;
+  document.getElementById('age-no-text').textContent = `Przepraszamy, dostęp mają tylko osoby pełnoletnie (${age}+).`;
+  document.getElementById('age-fine').textContent = `Potwierdzając wiek, zgadzasz się na weryfikację dokumentu przy wejściu.`;
+  const dwTitle = `Wejdź za darmo — ${CFG.freeEntryDay||'Piątek'} do ${CFG.freeEntryUntil||'23:00'}`;
+  document.getElementById('dw-title').textContent = dwTitle;
+  document.getElementById('akt-title').textContent = dwTitle;
+  document.getElementById('t-title').textContent = dwTitle;
+  document.getElementById('akt-minutes').textContent = CFG.freeEntryMinutes || 10;
+  totalTime = (CFG.freeEntryMinutes || 10) * 60;
+  remainingTime = totalTime;
+  if (CFG.heroImage) {
+    document.getElementById('dw-img').style.backgroundImage = `url(${CFG.heroImage})`;
+    document.getElementById('akt-bg').style.backgroundImage = `url(${CFG.heroImage})`;
+  }
+  document.querySelectorAll('.btn-gold').forEach(b => { b.style.background = g; b.style.color = '#000'; });
+  document.getElementById('tab-dostepne').style.background = g;
+  document.getElementById('tab-dostepne').style.color = '#000';
+  document.getElementById('tab-zuzytte').style.background = CFG.colorCard || '#1c1c1e';
+  document.getElementById('tab-zuzytte').style.color = '#9a9a9a';
+  // O klubie — etykieta, ikona i treść
+  const onasLabel = CFG.onasLabel || 'O klubie';
+  const onasIcon = CFG.onasIcon || 'fa-circle-info';
+  document.querySelectorAll('.onas-tab-label').forEach(el => el.textContent = onasLabel);
+  document.querySelectorAll('.onas-tab-icon').forEach(el => { el.className = `fa-solid ${onasIcon}`; });
+  if (CFG.onasContent) {
+    const el = document.getElementById('onas-content');
+    if (el) el.innerHTML = CFG.onasContent;
+  }
+  // Ustaw kolor nagłówka tab barów
+  const headerBg = CFG.colorHeader || '#101010';
+  document.querySelectorAll('.tab-bar').forEach(tb => tb.style.background = headerBg);
+}
+
+async function showKokpit() {
+  const g = CFG.colorGold || '#c59a69';
+  const card = CFG.colorCard || '#1c1c1e';
+  if (CFG.logoPath) {
+    document.getElementById('kokpit-logo').src = CFG.logoPath;
+    document.getElementById('kokpit-logo').style.display = 'block';
+  } else {
+    document.getElementById('kokpit-name-text').textContent = CFG.clubName;
+    document.getElementById('kokpit-name-text').style.color = g;
+    document.getElementById('kokpit-name-text').style.display = 'block';
+  }
+  document.getElementById('kokpit-greeting').textContent = `Cześć, ${USER?.name||'Gościu'}!`;
+  document.getElementById('kokpit-greeting').style.color = g;
+  document.getElementById('kokpit-sub').textContent = 'Jesteś w centrum sterowania światem';
+  document.getElementById('kokpit-content').style.background = CFG.colorBg || '#000';
+  if (USER) {
+    document.getElementById('dane-name').textContent = USER.name || '—';
+    document.getElementById('dane-email').textContent = USER.email || '—';
+    document.getElementById('dane-phone').textContent = USER.phone || 'Brak';
+    document.getElementById('edit-name').value = USER.name || '';
+    document.getElementById('edit-phone').value = USER.phone || '';
+    document.getElementById('edit-fb').value = USER.social_fb || '';
+    document.getElementById('edit-ig').value = USER.social_ig || '';
+    document.getElementById('edit-yt').value = USER.social_yt || '';
+    document.getElementById('edit-tt').value = USER.social_tt || '';
+    updateAvatar();
+    // Załaduj punkty i status
+    await loadUserPoints();
+  }
+  if (USER?.email) document.getElementById('dw-email-info').textContent = `Link zostanie wysłany na: ${USER.email}`;
+  await loadDiscounts();
+  buildNav(g, card);
+  go('kokpit');
+}
+
+async function loadDiscounts() {
+  try {
+    const r = await fetch('/api/discounts');
+    allDiscounts = await r.json();
+
+    // Pobierz aktywne live promo z featured=1
+    let livePromosFeatured = [];
+    try {
+      const lr = await fetch('/api/live-promos/active');
+      const lpromos = await lr.json();
+      livePromosFeatured = lpromos.filter(p => p.featured === 1);
+    } catch(e) {}
+
+    // Wszystkie wyróżnione zniżki: aktywne + nieprzeterminowane
+    const featuredDiscounts = allDiscounts.filter(d => d.featured === 1 && d.active === 1 && !(d.valid_to && Date.now() > d.valid_to));
+    const slides = [
+      ...featuredDiscounts.map(d => ({
+        type: 'discount',
+        id: d.id,
+        name: d.name,
+        desc: d.description,
+        price: d.price,
+        image: d.image_path,
+      })),
+      ...livePromosFeatured.map(p => ({
+        type: 'livepromo',
+        id: p.id,
+        name: p.title,
+        desc: p.description,
+        price: p.discount_percent ? p.discount_percent + '% OFF' : null,
+        image: p.image_path,
+        remaining: p.remainingSeconds,
+      }))
+    ];
+
+    const wrap = document.getElementById('featured-discount-wrap');
+    if (!slides.length) {
+      wrap.innerHTML = '';
+      wrap.style.display = 'none';
+    } else {
+      wrap.style.display = 'block';
+      renderFeaturedSlider(slides);
+    }
+
+    if (USER) {
+      const myR = await fetch('/api/my-discounts');
+      const myD = await myR.json();
+      myVouchers = myD.ok ? myD.uses : [];
+    }
+    renderDiscountGrid();
+  } catch(e) { console.error(e); }
+}
+
+let sliderIdx = 0;
+let sliderTimer = null;
+
+function renderFeaturedSlider(slides) {
+  const g = CFG.colorGold || '#c59a69';
+  const wrap = document.getElementById('featured-discount-wrap');
+  if (slides.length === 1) {
+    // Jeden slajd — bez kontrolek
+    const s = slides[0];
+    wrap.innerHTML = buildSlideHTML(s, g) + '';
+    return;
+  }
+  // Wiele slajdów — slider z przyciskami i dotämi
+  const slidesHTML = slides.map(s => buildSlideHTML(s, g)).join('');
+  const dotsHTML = slides.map((_, i) => `<div class="featured-dot${i===0?' active':''}" onclick="goSlide(${i})"></div>`).join('');
+  wrap.innerHTML = `
+    <div class="featured-slider">
+      <div class="featured-slides" id="feat-slides">${slidesHTML}</div>
+      <!-- Strzałki -->
+      <button onclick="goSlide(sliderIdx-1)" style="position:absolute;left:.5rem;top:50%;transform:translateY(-50%);z-index:10;background:rgba(0,0,0,.5);border:none;border-radius:50%;width:32px;height:32px;color:#fff;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center">‹</button>
+      <button onclick="goSlide(sliderIdx+1)" style="position:absolute;right:.5rem;top:50%;transform:translateY(-50%);z-index:10;background:rgba(0,0,0,.5);border:none;border-radius:50%;width:32px;height:32px;color:#fff;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center">›</button>
+    </div>
+    <div class="featured-dots">${dotsHTML}</div>
+  `;
+  sliderIdx = 0;
+  startSliderAuto(slides.length);
+}
+
+function buildSlideHTML(s, g) {
+  const bgStyle = s.image ? `background-image:url(${escHtml(s.image)})` : `background:linear-gradient(135deg,#1c1a14,#2a2419)`;
+  const badgeText = s.type === 'livepromo'
+    ? `<div class="featured-banner-badge" style="background:#f87171;color:#fff"><i class="fas fa-bolt"></i> NA ŻYWO</div>`
+    : `<div class="featured-banner-badge"><i class="fas fa-star"></i> Promocja dnia</div>`;
+  const action = s.type === 'discount' ? `onclick="openDiscount(${s.id})"` : `onclick="openLivePromo(${s.id})"`;
+  return `<div class="featured-banner" ${action}>
+    <div class="featured-banner-bg" style="${bgStyle}"></div>
+    <div class="featured-banner-overlay"></div>
+    <div class="featured-banner-content">
+      ${badgeText}
+      <div class="featured-banner-bottom">
+        <div>
+          <div class="featured-banner-name">${escHtml(s.name)}</div>
+          ${s.desc?`<div class="featured-banner-desc">${escHtml(s.desc)}</div>`:''}
+        </div>
+        ${s.price?`<div class="featured-banner-price">${escHtml(s.price)}</div>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function goSlide(idx) {
+  const slidesEl = document.getElementById('feat-slides');
+  if (!slidesEl) return;
+  const total = slidesEl.children.length;
+  sliderIdx = ((idx % total) + total) % total;
+  slidesEl.style.transform = `translateX(-${sliderIdx * 100}%)`;
+  document.querySelectorAll('.featured-dot').forEach((d, i) => d.classList.toggle('active', i === sliderIdx));
+}
+
+function startSliderAuto(total) {
+  if (sliderTimer) clearInterval(sliderTimer);
+  if (total <= 1) return;
+  sliderTimer = setInterval(() => goSlide(sliderIdx + 1), 4000);
+}
+
+function renderDiscountGrid() {
+  const gridEl = document.getElementById('promo-grid-dostepne');
+  const now = Date.now();
+
+  // Dostępne: aktywne (active=1), nieprzeterminowane, i nie w pełni wykorzystane
+  const available = allDiscounts.filter(d => {
+    if (d.active !== 1) return false;
+    if (d.valid_to && now > d.valid_to) return false;
+    if (USER) {
+      // Jeśli limit wyczerpany — ukryj ze strony głównej
+      const usedCount = myVouchers.filter(v => v.discount_id === d.id && v.used_at).length;
+      if (usedCount >= (d.limit_per_user || 1)) return false;
+    }
+    return true;
+  });
+
+  if (!available.length) {
+    gridEl.innerHTML = `<div class="promo-card-empty" style="grid-column:span 2">Brak dostępnych zniżek</div>`;
+  } else {
+    gridEl.innerHTML = available.map(d => {
+      // Sprawdź czy użytkownik ma już voucher tej zniżki
+      const myVoucher = USER ? myVouchers.find(v => v.discount_id === d.id) : null;
+      const hasActive = myVoucher && !myVoucher.used_at;
+      const hasUsed = myVoucher && myVoucher.used_at;
+      const limitReached = !hasActive && hasUsed && myVouchers.filter(v => v.discount_id === d.id && v.used_at).length >= (d.limit_per_user || 1);
+
+      const bg = d.image_path ? `background-image:url(${d.image_path})` : 'background:#1c1c1e';
+      let badge = '';
+      if (hasActive) badge = `<div style="position:absolute;z-index:3;top:.5rem;left:.5rem;background:rgba(74,222,128,.9);color:#000;border-radius:20px;padding:.15rem .5rem;font-size:.62rem;font-weight:800">Masz voucher</div>`;
+      if (limitReached) badge = `<div style="position:absolute;z-index:3;top:.5rem;left:.5rem;background:rgba(255,255,255,.15);color:#fff;border-radius:20px;padding:.15rem .5rem;font-size:.62rem;font-weight:800">Wykorzystano</div>`;
+
+      return `<div class="promo-card" onclick="openDiscount(${d.id})" style="${bg}${limitReached?';opacity:.5':''}">
+        ${badge}
+        ${d.price?`<div class="price">${escHtml(d.price)}</div>`:''}
+        <div class="pinfo">
+          <h3>${escHtml(d.name)}</h3>
+          ${d.description?`<p>${escHtml(d.description)}</p>`:''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Zużyte
+  const zuzyte = document.getElementById('promo-grid-zuzytte');
+  const used = myVouchers.filter(v => v.used_at);
+  if (!used.length) {
+    zuzyte.innerHTML = `<div class="promo-card-empty" style="grid-column:span 2">Brak zużytych voucherów</div>`;
+  } else {
+    zuzyte.innerHTML = used.map(v => {
+      const bg = v.image_path ? `background-image:url(${v.image_path})` : 'background:#1c1c1e';
+      return `<div class="promo-card" style="${bg};opacity:.5;cursor:default">
+        ${v.price?`<div class="price">${escHtml(v.price)}</div>`:''}
+        <div class="pinfo"><h3>${escHtml(v.discount_name)}</h3><p>✓ Zrealizowano</p></div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function openDiscount(id) {
+  const d = allDiscounts.find(x => x.id === id);
+  if (!d) return;
+  currentDiscount = d;
+
+  if (USER) {
+    // Sprawdź czy ma aktywny (nieużyty) voucher
+    const activeVoucher = myVouchers.find(v => v.discount_id === id && !v.used_at);
+    if (activeVoucher) {
+      openVoucher(activeVoucher.token);
+      return;
+    }
+
+    // Sprawdź czy limit wyczerpany
+    const usedCount = myVouchers.filter(v => v.discount_id === id && v.used_at).length;
+    const btn = document.getElementById('detail-btn');
+    if (usedCount >= (d.limit_per_user || 1)) {
+      btn.innerHTML = '<i class="fas fa-check"></i> Limit wykorzystany';
+      btn.disabled = true;
+      btn.style.opacity = '.5';
+      btn.onclick = null;
+    } else {
+      btn.innerHTML = '<i class="fas fa-ticket"></i> Pobierz voucher';
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.onclick = claimDiscount;
+    }
+  } else {
+    const btn = document.getElementById('detail-btn');
+    btn.innerHTML = 'Zaloguj się aby pobrać';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.onclick = () => go('method');
+  }
+
+  document.getElementById('detail-img').style.backgroundImage = d.image_path ? `url(${d.image_path})` : '';
+  document.getElementById('detail-img').style.backgroundColor = d.image_path ? '' : '#1c1c1e';
+  document.getElementById('detail-price').textContent = d.price || '';
+  document.getElementById('detail-name').textContent = d.name;
+  document.getElementById('detail-desc').textContent = d.description || '';
+  document.getElementById('detail-msg').style.display = 'none';
+
+  const metaEl = document.getElementById('detail-meta');
+  const vMin = d.voucher_minutes || CFG.voucherMinutes || 30;
+  let metaHtml = `<i class="fas fa-clock" style="color:var(--gold)"></i> Voucher ważny <strong style="color:#fff">${vMin} minut</strong> od aktywacji`;
+  if (d.valid_to) metaHtml += `<br><i class="fas fa-calendar" style="color:var(--gold)"></i> Oferta do: ${new Date(d.valid_to).toLocaleDateString('pl-PL')}`;
+  metaEl.innerHTML = metaHtml;
+
+  go('detale');
+}
+
+async function claimDiscount() {
+  if (!currentDiscount) return;
+  if (!USER) { go('method'); return; }
+  const btn = document.getElementById('detail-btn');
+  const msgEl = document.getElementById('detail-msg');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Pobieram...';
+  msgEl.style.display = 'none';
+  try {
+    const r = await fetch(`/api/discounts/${currentDiscount.id}/claim`, { method: 'POST' });
+    const d = await r.json();
+    if (d.ok) {
+      const myR = await fetch('/api/my-discounts');
+      const myD = await myR.json();
+      myVouchers = myD.ok ? myD.uses : [];
+      openVoucher(d.token);
+    } else if (d.limitReached) {
+      msgEl.textContent = '⚠ Wykorzystałeś już limit tej zniżki.';
+      msgEl.style.display = 'block';
+      btn.innerHTML = '<i class="fas fa-check"></i> Limit wykorzystany';
+      btn.disabled = true;
+      btn.style.opacity = '.5';
+    } else {
+      msgEl.textContent = '⚠ ' + d.error;
+      msgEl.style.display = 'block';
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-ticket"></i> Pobierz voucher';
+    }
+  } catch(e) {
+    msgEl.textContent = '⚠ Błąd połączenia.';
+    msgEl.style.display = 'block';
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-ticket"></i> Pobierz voucher';
+  }
+}
+
+async function openVoucher(token) {
+  currentVoucherToken = token;
+
+  // Wyczyść poprzednie timery
+  if (voucherTimerInterval) clearInterval(voucherTimerInterval);
+  if (voucherPollInterval) clearInterval(voucherPollInterval);
+
+  // Reset ekranów
+  document.getElementById('voucher-pending').style.display = 'none';
+  document.getElementById('voucher-active').style.display = 'none';
+  document.getElementById('voucher-used').style.display = 'none';
+  document.getElementById('voucher-expired').style.display = 'none';
+
+  // Pobierz aktualny stan z serwera
+  try {
+    const r = await fetch(`/api/discounts/use/${token}`);
+    const data = await r.json();
+
+    if (!data.ok && data.status !== 'used') {
+      // Błąd
+      document.getElementById('voucher-pending').style.display = 'block';
+      go('voucher');
+      return;
+    }
+
+    const discount = data.discount || {};
+    const vMin = data.voucherMinutes || discount.voucher_minutes || CFG.voucherMinutes || 30;
+
+    if (data.status === 'used') {
+      document.getElementById('voucher-used').style.display = 'block';
+    } else if (data.status === 'expired') {
+      document.getElementById('voucher-expired').style.display = 'block';
+    } else if (data.status === 'active') {
+      // Już aktywowany — pokaż timer z pozostałym czasem
+      showVoucherActive(token, data.remaining, data.total, discount);
+    } else {
+      // pending — pokaż ekran aktywacji
+      document.getElementById('voucher-name').textContent = discount.name || '';
+      document.getElementById('voucher-price').textContent = discount.price || '';
+      document.getElementById('voucher-desc').textContent = discount.description || '';
+      document.getElementById('voucher-minutes-info').textContent = `${vMin} minut`;
+      document.getElementById('voucher-pending').style.display = 'block';
+
+      // Reset przycisku aktywacji
+      const btn = document.getElementById('voucher-activate-btn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-bolt"></i> Aktywuj przy barze';
+    }
+  } catch(e) {
+    // Fallback — pokaż pending z danych lokalnych
+    const voucher = myVouchers.find(v => v.token === token);
+    if (voucher) {
+      document.getElementById('voucher-name').textContent = voucher.discount_name || '';
+      document.getElementById('voucher-price').textContent = voucher.price || '';
+      document.getElementById('voucher-desc').textContent = voucher.description || '';
+    }
+    document.getElementById('voucher-pending').style.display = 'block';
+  }
+
+  go('voucher');
+}
+
+async function activateVoucher() {
+  if (!currentVoucherToken) return;
+  const btn = document.getElementById('voucher-activate-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Aktywuję...';
+  try {
+    const r = await fetch(`/api/discounts/use/${currentVoucherToken}/activate`, { method: 'POST' });
+    const d = await r.json();
+    if (d.ok) {
+      // Pobierz dane zniżki
+      const useR = await fetch(`/api/discounts/use/${currentVoucherToken}`);
+      const useD = await useR.json();
+      const discount = useD.discount || {};
+      showVoucherActive(currentVoucherToken, d.remaining, d.total, discount);
+    } else {
+      alert(d.error);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-bolt"></i> Aktywuj przy barze';
+    }
+  } catch(e) {
+    alert('Błąd połączenia.');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-bolt"></i> Aktywuj przy barze';
+  }
+}
+
+async function showVoucherActive(token, remaining, total, discount) {
+  document.getElementById('voucher-pending').style.display = 'none';
+  document.getElementById('voucher-expired').style.display = 'none';
+  document.getElementById('voucher-active').style.display = 'block';
+
+  // Dane zniżki
+  document.getElementById('voucher-active-name').textContent = discount.name || '';
+  document.getElementById('voucher-active-price').textContent = discount.price || '';
+
+  // QR kod
+  document.getElementById('voucher-loading-qr').style.display = 'block';
+  document.getElementById('voucher-qr-img').style.display = 'none';
+  try {
+    const qrR = await fetch(`/api/discounts/use/${token}/qr`);
+    const qrD = await qrR.json();
+    if (qrD.ok) {
+      document.getElementById('voucher-loading-qr').style.display = 'none';
+      document.getElementById('voucher-qr-img').src = qrD.qr;
+      document.getElementById('voucher-qr-img').style.display = 'block';
+    }
+  } catch(e) {}
+
+  // Timer countdown
+  if (voucherTimerInterval) clearInterval(voucherTimerInterval);
+  let rem = remaining || total || 30 * 60;
+  const tot = total || 30 * 60;
+
+  function updateTimer() {
+    const m = Math.floor(Math.max(0, rem) / 60);
+    const s = Math.max(0, rem) % 60;
+    const timerEl = document.getElementById('voucher-timer');
+    timerEl.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    if (rem < 120) timerEl.style.color = '#f87171';
+    else if (rem < 300) timerEl.style.color = '#fbbf24';
+    else timerEl.style.color = 'var(--gold)';
+
+    if (rem <= 0) {
+      clearInterval(voucherTimerInterval);
+      if (voucherPollInterval) clearInterval(voucherPollInterval);
+      document.getElementById('voucher-active').style.display = 'none';
+      document.getElementById('voucher-expired').style.display = 'block';
+    }
+  }
+
+  updateTimer();
+  voucherTimerInterval = setInterval(() => { rem--; updateTimer(); }, 1000);
+
+  // Polling realizacji przez barmana
+  if (voucherPollInterval) clearInterval(voucherPollInterval);
+  voucherPollInterval = setInterval(async () => {
+    try {
+      const r = await fetch(`/api/discounts/use/${token}`);
+      const d = await r.json();
+      if (d.status === 'used') {
+        clearInterval(voucherPollInterval);
+        clearInterval(voucherTimerInterval);
+        // Odśwież moje vouchery
+        const myR = await fetch('/api/my-discounts');
+        const myD = await myR.json();
+        myVouchers = myD.ok ? myD.uses : [];
+        document.getElementById('voucher-active').style.display = 'none';
+        document.getElementById('voucher-used').style.display = 'block';
+      }
+    } catch(e) {}
+  }, 3000);
+}
+
+async function loadUserPoints() {
+  if (!USER) return;
+  try {
+    const r = await fetch('/api/my-points');
+    const data = await r.json();
+    if (!data.ok) return;
+    const st = data.status || { icon: '⭐', label: 'Standard', color: '#9a9a9a', multiplier: 1, minPoints: 0 };
+    const pts = data.points || 0;
+    const next = data.nextLevel;
+    const pct = next ? Math.min(100, Math.round(((pts - (st.minPoints || 0)) / (next.minPoints - (st.minPoints || 0))) * 100)) : 100;
+
+    // Kokpit — mini pasek
+    const bar = document.getElementById('kokpit-status-bar');
+    if (bar) {
+      bar.style.display = 'flex';
+      document.getElementById('kokpit-status-icon').textContent = st.icon;
+      document.getElementById('kokpit-status-label').textContent = st.label;
+      document.getElementById('kokpit-status-pts').textContent = pts + ' pkt';
+      document.getElementById('kokpit-status-fill').style.width = pct + '%';
+      document.getElementById('kokpit-status-fill').style.background = st.color || 'var(--gold)';
+    }
+
+    // Konto — karta statusu
+    const card = document.getElementById('status-card');
+    if (card) {
+      card.style.display = 'block';
+      card.style.borderLeft = `4px solid ${st.color || 'var(--gold)'}`;
+      document.getElementById('status-icon').textContent = st.icon;
+      document.getElementById('status-label').textContent = st.label;
+      document.getElementById('status-label').style.color = st.color || '#fff';
+      document.getElementById('status-points').textContent = `${pts} punktów`;
+      document.getElementById('status-multiplier').textContent = `×${st.multiplier || 1}`;
+      document.getElementById('status-multiplier').style.color = st.color || 'var(--gold)';
+      document.getElementById('status-progress-fill').style.width = pct + '%';
+      document.getElementById('status-progress-fill').style.background = st.color || 'var(--gold)';
+      document.getElementById('status-progress-from').textContent = st.icon + ' ' + st.label;
+      if (next) {
+        document.getElementById('status-progress-to').textContent = next.icon + ' ' + next.label;
+        document.getElementById('status-next-label').textContent = `${pts} / ${next.minPoints} pkt do ${next.label}`;
+        document.getElementById('status-progress-wrap').style.display = 'block';
+      } else {
+        document.getElementById('status-progress-wrap').style.display = 'none';
+        document.getElementById('status-next-label').textContent = '💎 Najwyższy poziom!';
+        document.getElementById('status-next-label').style.display = 'block';
+        document.getElementById('status-progress-wrap').style.display = 'block';
+      }
+    }
+  } catch(e) { console.error('loadUserPoints:', e); }
+}
+
+function buildNav(g, card) {
+  const items = [];
+  if (CFG.freeEntryEnabled) items.push({ icon:'fa-door-open', title:'Darmowe wejście', desc:`W ${CFG.freeEntryDay} do ${CFG.freeEntryUntil} — wejdź za darmo!`, action:"go('dw')", highlight:true });
+  items.push({ icon:'fa-martini-glass-citrus', title:'Zniżki na barze', desc:'Promocje na drinki dla członków klubu.', action:"openZnizki()" });
+  if (CFG.rezerwacjaEnabled && CFG.reservationUrl) items.push({ icon:'fa-ticket', title:'Rezerwacja loży', desc:'Zarezerwuj miejsce online.', action:`window.open('${CFG.reservationUrl}','_blank')` });
+  if (CFG.clubPhone) items.push({ icon:'fa-square-phone-flip', title:'Skontaktuj się', desc:'Zadzwoń bezpośrednio do klubu.', action:`window.location.href='tel:${CFG.clubPhone}'` });
+  if (CFG.wydarzeniaEnabled && CFG.facebookUrl) items.push({ icon:'fa-icons', title:'Wydarzenia', desc:'Sprawdź nadchodzące wydarzenia.', action:`window.open('${CFG.facebookUrl}','_blank')` });
+  if (CFG.giftsEnabled !== false) items.push({ icon:'fa-gift', title: CFG.giftsTitle || 'Prezenty dla Ciebie', desc: CFG.giftsDesc || 'Zaglądaj — wrzucamy coś specjalnego.', action:'' });
+  document.getElementById('nav-list').innerHTML = items.map(item => `
+    <li><a onclick="${item.action}" style="background:${item.highlight?g:card}">
+      <span class="nav-icon" style="color:${item.highlight?'#000':g}"><i class="fa-solid ${item.icon}"></i></span>
+      <span class="nav-text">
+        <h3 style="color:${item.highlight?'#000':'#fff'}">${item.title}</h3>
+        ${item.desc?`<p style="color:${item.highlight?'rgba(0,0,0,0.6)':'#9a9a9a'}">${item.desc}</p>`:''}
+      </span>
+    </a></li>`).join('');
+}
+
+async function openZnizki() {
+  await loadDiscounts();
+  switchTab('dostepne');
+  go('znizki');
+}
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+}
+
+function showAgeNo() { document.getElementById('age-no-box').style.display = 'block'; }
+
+function selectMethod(m) {
+  currentMethod = m;
+  const g = CFG.colorGold || '#c59a69';
+  document.getElementById('card-sms').classList.toggle('selected', m==='sms');
+  document.getElementById('card-email').classList.toggle('selected', m==='email');
+  if (m==='sms') {
+    document.getElementById('chk-sms').style.background = g; document.getElementById('chk-sms').style.borderColor = g;
+    document.getElementById('chk-email').style.background = 'transparent'; document.getElementById('chk-email').style.borderColor = '#333';
+  } else {
+    document.getElementById('chk-email').style.background = g; document.getElementById('chk-email').style.borderColor = g;
+    document.getElementById('chk-sms').style.background = 'transparent'; document.getElementById('chk-sms').style.borderColor = '#333';
+  }
+}
+
+function goMethod() { go(currentMethod==='sms' ? 'phone' : 'email'); }
+
+function formatPhone(el) {
+  let v = el.value.replace(/\D/g,''), out = '';
+  for (let i=0;i<v.length&&i<9;i++) { if(i===3||i===6) out+=' '; out+=v[i]; }
+  el.value = out;
+  document.getElementById('display-phone').textContent = out;
+}
+
+async function sendEmailCode() {
+  const email = document.getElementById('email-input').value.trim();
+  const errEl = document.getElementById('email-err');
+  if (!email||!email.includes('@')) { errEl.textContent='⚠ Podaj prawidłowy adres email.'; errEl.style.display='block'; return; }
+  errEl.style.display='none';
+  const btn = document.getElementById('btn-send-email');
+  btn.disabled=true; btn.textContent='Wysyłam...';
+  try {
+    const r = await fetch('/api/auth/send-email-code', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email}) });
+    const d = await r.json();
+    if (d.ok) { document.getElementById('display-email').textContent=email; go('email-code'); }
+    else { errEl.textContent='⚠ '+d.error; errEl.style.display='block'; }
+  } catch(e) { errEl.textContent='⚠ Błąd połączenia.'; errEl.style.display='block'; }
+  btn.disabled=false; btn.textContent='Wyślij kod e-mail';
+}
+
+async function sendSMSCode() {
+  const phone = document.getElementById('phone-input').value.replace(/\s/g,'');
+  const errEl = document.getElementById('phone-err');
+  if (!phone||phone.length<9) { errEl.textContent='⚠ Podaj prawidłowy numer telefonu.'; errEl.style.display='block'; return; }
+  errEl.style.display='none';
+  const btn = document.getElementById('btn-send-sms');
+  btn.disabled=true; btn.textContent='Wysyłam...';
+  try {
+    const r = await fetch('/api/auth/send-sms-code', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({phone:'+48'+phone}) });
+    const d = await r.json();
+    if (d.ok) { go('code'); if(d.devCode) console.log('DEV KOD SMS:',d.devCode); }
+    else { errEl.textContent='⚠ '+d.error; errEl.style.display='block'; }
+  } catch(e) { errEl.textContent='⚠ Błąd połączenia.'; errEl.style.display='block'; }
+  btn.disabled=false; btn.textContent='Wyślij kod SMS';
+}
+
+function digitInput(el, idx, prefix) {
+  el.value = el.value.replace(/\D/,'').slice(-1);
+  if (el.value && idx<5) document.getElementById(prefix+(idx+1)).focus();
+  const code = [0,1,2,3,4,5].map(i=>document.getElementById(prefix+i).value).join('');
+  if (code.length===6) verifyCode(code, prefix);
+}
+
+function handleCodePaste(e, prefix) {
+  e.preventDefault();
+  const pasted = (e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+  pasted.split('').forEach((char,i)=>{ const el=document.getElementById(prefix+i); if(el) el.value=char; });
+  if (pasted.length===6) verifyCode(pasted, prefix);
+  else if (pasted.length>0) document.getElementById(prefix+Math.min(pasted.length,5))?.focus();
+}
+
+async function verifyCode(code, prefix) {
+  const isEmail = prefix==='e';
+  const target = isEmail ? document.getElementById('email-input').value.trim() : '+48'+document.getElementById('phone-input').value.replace(/\s/g,'');
+  const type = isEmail ? 'email' : 'sms';
+  const errEl = document.getElementById(isEmail ? 'email-code-err' : 'sms-code-err');
+  try {
+    const r = await fetch('/api/auth/verify-code', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({target,code,type}) });
+    const d = await r.json();
+    if (d.ok) {
+      USER = d.user;
+      if (d.needsName) { go('name'); }
+      else {
+        document.getElementById('success-title').textContent = `Witaj, ${USER.name}!`;
+        document.getElementById('success-desc').textContent = 'Konto zweryfikowane. Możesz teraz korzystać z aplikacji.';
+        go('success');
+        setTimeout(() => showKokpit(), 2000);
+      }
+    } else {
+      errEl.textContent='⚠ '+d.error; errEl.style.display='block';
+      [0,1,2,3,4,5].forEach(i=>{ const el=document.getElementById(prefix+i); if(el) el.value=''; });
+      document.getElementById(prefix+'0').focus();
+    }
+  } catch(e) { errEl.textContent='⚠ Błąd połączenia.'; errEl.style.display='block'; }
+}
+
+async function saveName() {
+  const name = document.getElementById('name-input').value.trim();
+  const errEl = document.getElementById('name-err');
+  if (!name) { errEl.textContent='⚠ Podaj imię lub pseudonim.'; errEl.style.display='block'; return; }
+  errEl.style.display='none';
+  try {
+    const r = await fetch('/api/auth/update-profile', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name,phone:USER?.phone||''}) });
+    const d = await r.json();
+    if (d.ok) {
+      USER = d.user;
+      document.getElementById('success-title').textContent = `Witaj, ${USER.name}!`;
+      document.getElementById('success-desc').textContent = 'Konto zweryfikowane. Możesz teraz korzystać z aplikacji.';
+      go('success');
+      setTimeout(() => showKokpit(), 2000);
+    }
+  } catch(e) { errEl.textContent='⚠ Błąd.'; errEl.style.display='block'; }
+}
+
+async function saveProfile() {
+  const name = document.getElementById('edit-name').value.trim();
+  const phone = document.getElementById('edit-phone').value.trim();
+  const social_fb = document.getElementById('edit-fb').value.trim();
+  const social_ig = document.getElementById('edit-ig').value.trim();
+  const social_yt = document.getElementById('edit-yt').value.trim();
+  const social_tt = document.getElementById('edit-tt').value.trim();
+  const errEl = document.getElementById('dane-err');
+  const okEl = document.getElementById('dane-ok');
+  if (!name) { errEl.textContent='⚠ Imię jest wymagane.'; errEl.style.display='block'; return; }
+  errEl.style.display='none';
+  try {
+    const r = await fetch('/api/auth/update-profile', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name,phone,social_fb,social_ig,social_yt,social_tt}) });
+    const d = await r.json();
+    if (d.ok) {
+      USER = d.user;
+      document.getElementById('dane-name').textContent = USER.name||'—';
+      document.getElementById('dane-email').textContent = USER.email||'—';
+      document.getElementById('dane-phone').textContent = USER.phone||'Brak';
+      document.getElementById('kokpit-greeting').textContent = `Cześć, ${USER.name}!`;
+      okEl.style.display='block';
+      setTimeout(()=>okEl.style.display='none',3000);
+    }
+  } catch(e) { errEl.textContent='⚠ Błąd.'; errEl.style.display='block'; }
+}
+
+async function uploadAvatar(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const fd = new FormData();
+  fd.append('avatar', file);
+  try {
+    const r = await fetch('/api/auth/upload-avatar', { method:'POST', body:fd });
+    const d = await r.json();
+    if (d.ok) { USER = d.user; updateAvatar(); }
+  } catch(e) { console.error(e); }
+}
+
+async function logout() {
+  await fetch('/api/auth/logout', { method:'POST' });
+  USER = null;
+  go('splash');
+}
+
+async function submitTicket() {
+  const btn = document.getElementById('dw-submit');
+  const msgEl = document.getElementById('dw-msg');
+  msgEl.style.display='none';
+  btn.disabled=true;
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Wysyłam...';
+  try {
+    const r = await fetch('/api/ticket/request', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+    const d = await r.json();
+    if (d.ok) { document.getElementById('dw-form-wrap').style.display='none'; document.getElementById('dw-success').style.display='block'; }
+    else { msgEl.style.display='block'; msgEl.textContent='⚠ '+d.error; }
+  } catch(e) { msgEl.textContent='⚠ Błąd połączenia.'; msgEl.style.display='block'; }
+  btn.disabled=false;
+  btn.innerHTML='<i class="fas fa-envelope"></i> Wyślij link na email';
+}
+
+function switchTab(tab) {
+  const g = CFG.colorGold||'#c59a69', card = CFG.colorCard||'#1c1c1e';
+  document.getElementById('tab-dostepne').style.background = tab==='dostepne'?g:card;
+  document.getElementById('tab-dostepne').style.color = tab==='dostepne'?'#000':'#9a9a9a';
+  document.getElementById('tab-zuzytte').style.background = tab==='zuzytte'?g:card;
+  document.getElementById('tab-zuzytte').style.color = tab==='zuzytte'?'#000':'#9a9a9a';
+  document.getElementById('promo-grid-dostepne').style.display = tab==='dostepne'?'grid':'none';
+  document.getElementById('promo-grid-zuzytte').style.display = tab==='zuzytte'?'grid':'none';
+}
+
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  remainingTime = totalTime;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    remainingTime--;
+    updateTimerDisplay();
+    if (remainingTime < 0) {
+      clearInterval(timerInterval);
+      document.getElementById('t-display').textContent='00:00';
+      document.getElementById('t-bar').style.width='0%';
+      document.getElementById('t-status').textContent='Wejście wygasło';
+      document.getElementById('t-status').style.color='#f87171';
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const t = Math.max(0, remainingTime);
+  const m = Math.floor(t/60), s = t%60;
+  document.getElementById('t-display').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  document.getElementById('t-bar').style.width=(t/totalTime*100)+'%';
+}
+
+function buildKeypad(containerId, prefix) {
+  const keys = ['1','2','3','4','5','6','7','8','9','','0','del'];
+  document.getElementById(containerId).innerHTML = keys.map(k => {
+    if (k==='') return `<div class="key empty"></div>`;
+    if (k==='del') return `<button class="key" onclick="delDigit('${prefix}')"><i class='fas fa-delete-left' style='color:var(--gold)'></i></button>`;
+    return `<button class="key" onclick="typeDigit('${k}','${prefix}')">${k}</button>`;
+  }).join('');
+}
+
+function typeDigit(val, prefix) {
+  for (let i=0;i<6;i++) {
+    const el = document.getElementById(prefix+i);
+    if (el && !el.value) { el.value=val; digitInput(el,i,prefix); return; }
+  }
+}
+
+function delDigit(prefix) {
+  for (let i=5;i>=0;i--) {
+    const el = document.getElementById(prefix+i);
+    if (el && el.value) { el.value=''; el.focus(); return; }
+  }
+}
+
+function escHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ==========================================
+// LIVE PROMO — QR VOUCHER
+// ==========================================
+let currentLivePromo = null;
+let lvTimerInterval = null;
+let lvPollInterval = null;
+let lvCountdownInterval = null;
+
+async function openLivePromo(promoId) {
+  if (!USER) { go('method'); return; }
+  // Znajdź promo z aktywnych
+  try {
+    const r = await fetch('/api/live-promos/active');
+    const promos = await r.json();
+    currentLivePromo = promos.find(p => p.id === promoId);
+    if (!currentLivePromo) {
+      alert('Ta promocja już wygasła.');
+      return;
+    }
+  } catch(e) { return; }
+
+  // Sprawdź czy mamy już voucher dla tej promocji
+  try {
+    const r = await fetch(`/api/live-promos/${promoId}/my-voucher`);
+    const d = await r.json();
+    if (d.ok && d.token) {
+      showLiveVoucherScreen(d.token, d.status, d.remaining, d.total);
+      return;
+    }
+  } catch(e) {}
+
+  // Brak vouchera — claim
+  try {
+    const r = await fetch(`/api/live-promos/${promoId}/claim`, { method: 'POST' });
+    const d = await r.json();
+    if (d.ok) {
+      showLiveVoucherScreen(d.token, 'pending', null, null);
+    } else {
+      alert(d.error || 'Błąd');
+    }
+  } catch(e) { alert('Błąd połączenia.'); }
+}
+
+async function showLiveVoucherScreen(token, status, remaining, total) {
+  // Wyczyść timery
+  if (lvTimerInterval) clearInterval(lvTimerInterval);
+  if (lvPollInterval) clearInterval(lvPollInterval);
+  if (lvCountdownInterval) clearInterval(lvCountdownInterval);
+
+  ['lv-pending','lv-active','lv-used','lv-expired'].forEach(id => document.getElementById(id).style.display = 'none');
+
+  const p = currentLivePromo;
+  document.getElementById('lv-name').textContent = p.title;
+  document.getElementById('lv-price').textContent = p.discount_percent ? p.discount_percent + '% OFF' : '';
+  document.getElementById('lv-desc').textContent = p.description || '';
+  document.getElementById('lv-active-name').textContent = p.title;
+  document.getElementById('lv-active-price').textContent = p.discount_percent ? p.discount_percent + '% OFF' : '';
+
+  const voucherMins = p.valid_minutes || 15;
+  document.getElementById('lv-minutes-info').textContent = `${voucherMins} minut`;
+
+  if (status === 'used') {
+    document.getElementById('lv-used').style.display = 'block';
+  } else if (status === 'expired' || (p.expires_at && Date.now() > p.expires_at)) {
+    document.getElementById('lv-expired').style.display = 'block';
+  } else if (status === 'active') {
+    showLiveVoucherActive(token, remaining, total);
+  } else {
+    // pending — pokaż odliczanie do wygaśnięcia promo
+    document.getElementById('lv-pending').style.display = 'block';
+    document.getElementById('lv-activate-btn').disabled = false;
+    document.getElementById('lv-activate-btn').innerHTML = '<i class="fas fa-bolt"></i> Aktywuj przy barze';
+    startLvCountdown(token);
+  }
+
+  go('live-voucher');
+}
+
+function startLvCountdown(token) {
+  if (lvCountdownInterval) clearInterval(lvCountdownInterval);
+  function update() {
+    const rem = Math.max(0, Math.floor((currentLivePromo.expires_at - Date.now()) / 1000));
+    const m = Math.floor(rem / 60), s = rem % 60;
+    const el = document.getElementById('lv-countdown');
+    if (el) el.textContent = (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    if (rem <= 0) {
+      clearInterval(lvCountdownInterval);
+      document.getElementById('lv-pending').style.display = 'none';
+      document.getElementById('lv-expired').style.display = 'block';
+    }
+  }
+  update();
+  lvCountdownInterval = setInterval(update, 1000);
+}
+
+async function activateLiveVoucher() {
+  const btn = document.getElementById('lv-activate-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Aktywuję...';
+  try {
+    const r = await fetch(`/api/live-promos/${currentLivePromo.id}/activate`, { method: 'POST' });
+    const d = await r.json();
+    if (d.ok) {
+      clearInterval(lvCountdownInterval);
+      showLiveVoucherActive(d.token, d.remaining, d.total);
+    } else {
+      alert(d.error);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-bolt"></i> Aktywuj przy barze';
+    }
+  } catch(e) {
+    alert('Błąd połączenia.');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-bolt"></i> Aktywuj przy barze';
+  }
+}
+
+async function showLiveVoucherActive(token, remaining, total) {
+  document.getElementById('lv-pending').style.display = 'none';
+  document.getElementById('lv-active').style.display = 'block';
+
+  // QR
+  document.getElementById('lv-loading-qr').style.display = 'block';
+  document.getElementById('lv-qr-img').style.display = 'none';
+  try {
+    const qrR = await fetch(`/api/live-promos/${currentLivePromo.id}/qr?token=${token}`);
+    const qrD = await qrR.json();
+    if (qrD.ok) {
+      document.getElementById('lv-loading-qr').style.display = 'none';
+      document.getElementById('lv-qr-img').src = qrD.qr;
+      document.getElementById('lv-qr-img').style.display = 'block';
+    }
+  } catch(e) {}
+
+  // Timer
+  if (lvTimerInterval) clearInterval(lvTimerInterval);
+  let rem = remaining || (currentLivePromo.valid_minutes || 15) * 60;
+  function updateLvTimer() {
+    const m = Math.floor(Math.max(0,rem)/60), s = Math.max(0,rem)%60;
+    const el = document.getElementById('lv-timer');
+    el.textContent = (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    if (rem < 120) el.style.color = '#f87171';
+    else if (rem < 300) el.style.color = '#fbbf24';
+    if (rem <= 0) {
+      clearInterval(lvTimerInterval);
+      document.getElementById('lv-active').style.display = 'none';
+      document.getElementById('lv-expired').style.display = 'block';
+    }
+  }
+  updateLvTimer();
+  lvTimerInterval = setInterval(() => { rem--; updateLvTimer(); }, 1000);
+
+  // Polling czy barman zeskanował
+  if (lvPollInterval) clearInterval(lvPollInterval);
+  lvPollInterval = setInterval(async () => {
+    try {
+      const r = await fetch(`/api/live-promos/${currentLivePromo.id}/voucher-status?token=${token}`);
+      const d = await r.json();
+      if (d.status === 'used') {
+        clearInterval(lvPollInterval); clearInterval(lvTimerInterval);
+        document.getElementById('lv-active').style.display = 'none';
+        document.getElementById('lv-used').style.display = 'block';
+      }
+    } catch(e) {}
+  }, 3000);
+}
+
+// ==========================================
+// LIVE PROMO — polling co 30s
+// ==========================================
+let _lastPromoIds = new Set();
+async function checkLivePromos() {
+  try {
+    const r = await fetch('/api/live-promos/active');
+    const promos = await r.json();
+    promos.forEach(p => {
+      if (!_lastPromoIds.has(p.id)) {
+        _lastPromoIds.add(p.id);
+        showLivePromoBanner(p);
+      }
+    });
+    // Wyczyść stare
+    const activeIds = new Set(promos.map(p => p.id));
+    _lastPromoIds = new Set([...activeIds].filter(id => activeIds.has(id)));
+  } catch(e) {}
+}
+
+function showLivePromoBanner(promo) {
+  const existing = document.getElementById('live-promo-banner');
+  if (existing) existing.remove();
+  const banner = document.createElement('div');
+  banner.id = 'live-promo-banner';
+  const pct = promo.discount_percent ? `<span style="background:var(--gold);color:#000;border-radius:20px;padding:.2rem .7rem;font-weight:800;font-size:.9rem">${promo.discount_percent}% OFF</span> ` : '';
+  const mins = Math.ceil(promo.remainingSeconds / 60);
+  banner.innerHTML = `
+    <div style="position:fixed;bottom:5.5rem;left:1rem;right:1rem;z-index:9999;background:linear-gradient(135deg,#1a0a0a,#2a0f0f);border:1.5px solid var(--gold);border-radius:16px;padding:1rem 1.2rem;box-shadow:0 8px 32px rgba(0,0,0,.6);animation:slideUp .3s ease">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem">
+        <div style="flex:1;cursor:pointer" onclick="openLivePromo(${promo.id});document.getElementById('live-promo-banner').remove()">
+          <div style="font-size:.65rem;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:.3rem">🔥 OFERTA NA ŻYWO · ${mins} min</div>
+          <div style="font-size:1rem;font-weight:800;color:#fff;margin-bottom:.2rem">${pct}${escHtml(promo.title)}</div>
+          ${promo.description ? `<div style="font-size:.8rem;color:#aaa">${escHtml(promo.description)}</div>` : ''}
+          <div style="font-size:.72rem;color:var(--gold);margin-top:.4rem">Kliknij → pobierz voucher</div>
+        </div>
+        <button onclick="document.getElementById('live-promo-banner').remove()" style="background:rgba(255,255,255,.1);border:none;border-radius:50%;width:28px;height:28px;color:#fff;cursor:pointer;font-size:.9rem;flex-shrink:0;display:flex;align-items:center;justify-content:center">×</button>
+      </div>
+      <div style="margin-top:.6rem;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden">
+        <div style="height:100%;background:var(--gold);width:100%;animation:shrink ${promo.remainingSeconds}s linear forwards"></div>
+      </div>
+    </div>
+  `;
+  // Dodaj animacje CSS jeśli nie ma
+  if (!document.getElementById('live-promo-styles')) {
+    const s = document.createElement('style');
+    s.id = 'live-promo-styles';
+    s.textContent = '@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}@keyframes shrink{from{width:100%}to{width:0%}}';
+    document.head.appendChild(s);
+  }
+  document.body.appendChild(banner);
+  // Auto-ukryj po wygaśnięciu
+  setTimeout(() => { const b = document.getElementById('live-promo-banner'); if(b) b.remove(); }, promo.remainingSeconds * 1000);
+}
+
+// Sprawdzaj co 30 sekund — tylko dla zalogowanych
+setInterval(() => { if (USER) checkLivePromos(); }, 30000);
+// Pierwsze sprawdzenie po załadowaniu (z opóźnieniem) — tylko dla zalogowanych
+setTimeout(() => { if (USER) checkLivePromos(); }, 3000);
+
+init();
+</script>
+</body>
+</html>

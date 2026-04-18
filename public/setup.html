@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konfiguracja — ShowClub App</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --gold:#c59a69;
+  --bg:#0a0a0f;
+  --card:#13131a;
+  --border:#2a2a35;
+  --text:#ffffff;
+  --muted:#9a9a9a;
+  --success:#4ade80;
+  --danger:#f87171;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:2rem 1rem;}
+.wizard{width:100%;max-width:540px;}
+.wiz-header{text-align:center;margin-bottom:2rem;}
+.wiz-header .crown{font-size:2.5rem;margin-bottom:1rem;}
+.wiz-header h1{font-size:1.6rem;font-weight:800;margin-bottom:.4rem;}
+.wiz-header p{color:var(--muted);font-size:.9rem;}
+.steps-bar{display:flex;align-items:center;justify-content:center;gap:.3rem;margin-bottom:2rem;}
+.step-dot{width:8px;height:8px;border-radius:4px;background:var(--border);transition:all .3s;}
+.step-dot.active{width:28px;background:var(--gold);}
+.step-dot.done{background:#444;}
+.wiz-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.75rem;margin-bottom:1rem;}
+.wiz-card h2{font-size:1.05rem;font-weight:700;margin-bottom:.3rem;display:flex;align-items:center;gap:.6rem;}
+.wiz-card h2 i{color:var(--gold);font-size:.95rem;}
+.card-desc{color:var(--muted);font-size:.82rem;margin-bottom:1.4rem;line-height:1.5;}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.4rem;}
+.field input,.field select,.field textarea{width:100%;background:#1a1a24;border:1.5px solid var(--border);border-radius:12px;padding:.75rem 1rem;color:var(--text);font-size:.95rem;font-family:inherit;outline:none;transition:border-color .2s;}
+.field input:focus,.field select:focus{border-color:var(--gold);}
+.field input::placeholder{color:#444;}
+.field select option{background:#1a1a24;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.color-row{display:flex;align-items:center;gap:.8rem;}
+.color-preview{width:44px;height:44px;border-radius:10px;border:2px solid var(--border);cursor:pointer;flex-shrink:0;overflow:hidden;position:relative;}
+.color-preview input[type="color"]{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);border:none;cursor:pointer;opacity:0;}
+.color-val{flex:1;background:#1a1a24;border:1.5px solid var(--border);border-radius:12px;padding:.75rem 1rem;color:var(--text);font-size:.95rem;font-family:inherit;outline:none;}
+.logo-drop{border:2px dashed var(--border);border-radius:16px;padding:1.75rem;text-align:center;cursor:pointer;transition:border-color .2s;position:relative;}
+.logo-drop:hover{border-color:var(--gold);background:rgba(197,154,105,.04);}
+.logo-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.logo-drop i{font-size:1.8rem;color:var(--muted);margin-bottom:.6rem;display:block;}
+.logo-drop p{color:var(--muted);font-size:.85rem;}
+.logo-drop .fname{color:var(--gold);font-size:.82rem;font-weight:600;margin-top:.4rem;}
+.preview-img-logo{max-height:70px;margin:.8rem auto 0;display:block;}
+.hero-drop{border:2px dashed var(--border);border-radius:16px;padding:1.4rem;text-align:center;cursor:pointer;transition:border-color .2s;position:relative;overflow:hidden;}
+.hero-drop:hover{border-color:var(--gold);}
+.hero-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.hero-preview-img{width:100%;height:110px;object-fit:cover;border-radius:10px;display:none;margin-top:.7rem;}
+.phone-mockup{width:175px;height:310px;border-radius:28px;background:#000;border:2px solid #333;overflow:hidden;margin:0 auto;box-shadow:0 20px 40px rgba(0,0,0,.5);}
+.phone-inner{padding:.7rem .6rem;height:100%;display:flex;flex-direction:column;}
+.ph-hero{height:75px;border-radius:10px;background:#111 center/cover;margin-bottom:.5rem;flex-shrink:0;}
+.ph-logo-wrap{text-align:center;margin-bottom:.2rem;}
+.ph-logo{height:1.1rem;filter:brightness(10);}
+.ph-name{color:#c59a69;font-size:.65rem;font-weight:800;text-align:center;margin-bottom:.15rem;}
+.ph-tag{color:#666;font-size:.45rem;text-align:center;margin-bottom:.5rem;}
+.ph-btn{border-radius:8px;padding:.28rem;text-align:center;font-size:.5rem;font-weight:700;margin-bottom:.25rem;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-row .tlabel{font-size:.88rem;}
+.toggle-row small{display:block;font-size:.7rem;color:var(--muted);}
+.tog{width:44px;height:24px;border-radius:12px;background:var(--border);position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0;}
+.tog.on{background:var(--gold);}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;}
+.tog.on::after{transform:translateX(20px);}
+.pin-row{display:flex;gap:.6rem;justify-content:center;margin:.8rem 0;}
+.pin-digit{width:54px;height:62px;background:#1a1a24;border:1.5px solid var(--border);border-radius:14px;color:var(--text);font-size:1.8rem;font-weight:800;text-align:center;outline:none;font-family:inherit;}
+.pin-digit:focus{border-color:var(--gold);}
+.wiz-actions{display:flex;gap:.8rem;margin-top:.5rem;}
+.btn-back{flex:1;background:transparent;border:1.5px solid var(--border);border-radius:14px;padding:.85rem;color:var(--muted);font-size:.9rem;font-weight:600;cursor:pointer;}
+.btn-back:hover{border-color:#555;}
+.btn-next{flex:2;background:var(--gold);border:none;border-radius:14px;padding:.85rem;color:#000;font-size:.95rem;font-weight:800;cursor:pointer;}
+.btn-next:hover{opacity:.9;}
+.notice{background:rgba(197,154,105,.08);border:1px solid rgba(197,154,105,.2);border-radius:10px;padding:.65rem .9rem;font-size:.78rem;color:#ccc;line-height:1.5;margin-bottom:.8rem;}
+.notice i{color:var(--gold);margin-right:.3rem;}
+.palette-btn{border:none;border-radius:8px;padding:.35rem .75rem;font-size:.72rem;font-weight:700;cursor:pointer;margin:.2rem;}
+.step-panel{display:none;}
+.step-panel.active{display:block;}
+.done-icon{width:80px;height:80px;border-radius:50%;background:rgba(74,222,128,.1);border:2px solid rgba(74,222,128,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:2rem;color:var(--success);}
+.btn-launch{display:block;width:100%;padding:1rem;border-radius:14px;font-weight:800;font-size:1rem;border:none;cursor:pointer;margin-bottom:.7rem;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wizard">
+
+  <div class="wiz-header">
+    <div class="crown">👑</div>
+    <h1>Konfiguracja aplikacji</h1>
+    <p>Uzupełnij dane swojego klubu — zajmie to tylko chwilę.</p>
+  </div>
+
+  <div class="steps-bar">
+    <div class="step-dot active" id="dot-0"></div>
+    <div class="step-dot" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+  </div>
+
+  <!-- KROK 0: Dane klubu -->
+  <div class="step-panel active" id="step-0">
+    <div class="wiz-card">
+      <h2><i class="fas fa-building"></i> Dane klubu</h2>
+      <p class="card-desc">Podstawowe informacje widoczne w aplikacji.</p>
+      <div class="field"><label>Nazwa klubu *</label><input id="clubName" type="text" placeholder="np. ShowClub™" value="ShowClub™"></div>
+      <div class="field"><label>Tagline</label><input id="clubTagline" type="text" placeholder="np. Ekskluzywny klub muzyczny" value="Ekskluzywny klub muzyczny"></div>
+      <div class="field-row">
+        <div class="field"><label>Miasto *</label><input id="clubCity" type="text" placeholder="np. Białystok" value="Białystok"></div>
+        <div class="field"><label>Minimalny wiek</label>
+          <select id="minAge"><option value="18" selected>18 lat</option><option value="21">21 lat</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Adres</label><input id="clubAddress" type="text" placeholder="ul. Przykładowa 1"></div>
+      <div class="field-row">
+        <div class="field"><label>Telefon</label><input id="clubPhone" type="tel" placeholder="+48 500 000 000"></div>
+        <div class="field"><label>E-mail</label><input id="clubEmail" type="email" placeholder="biuro@klub.pl"></div>
+      </div>
+    </div>
+    <div class="wiz-actions">
+      <button class="btn-next" onclick="nextStep()">Dalej — Logo i zdjęcie <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- KROK 1: Logo i zdjęcie -->
+  <div class="step-panel" id="step-1">
+    <div class="wiz-card">
+      <h2><i class="fas fa-image"></i> Logo i zdjęcie klubu</h2>
+      <p class="card-desc">Logo pojawi się na ekranie startowym. Zdjęcie jako tło hero.</p>
+      <div class="field"><label>Logo (SVG / PNG)</label>
+        <div class="logo-drop">
+          <input type="file" accept=".svg,.png,.jpg,.webp" onchange="handleLogo(this)">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <p>Kliknij lub przeciągnij logo</p>
+          <div class="fname" id="logo-fname"></div>
+          <img id="logo-preview-img" class="preview-img-logo" style="display:none">
+        </div>
+      </div>
+      <div class="field"><label>Zdjęcie tła / hero</label>
+        <div class="hero-drop">
+          <input type="file" accept=".jpg,.jpeg,.png,.webp" onchange="handleHero(this)">
+          <i class="fas fa-panorama"></i>
+          <p>Kliknij lub przeciągnij zdjęcie</p>
+          <img id="hero-preview-img" class="hero-preview-img">
+        </div>
+      </div>
+      <div class="notice"><i class="fas fa-info-circle"></i>Możesz pominąć i dodać pliki później z panelu admina.</div>
+    </div>
+    <div class="wiz-card">
+      <h2><i class="fas fa-eye"></i> Podgląd na telefonie</h2>
+      <div class="phone-mockup">
+        <div class="phone-inner">
+          <div class="ph-hero" id="ph-hero"></div>
+          <div class="ph-logo-wrap">
+            <img id="ph-logo-img" class="ph-logo" style="display:none">
+            <div id="ph-name" class="ph-name">ShowClub™</div>
+          </div>
+          <div id="ph-tag" class="ph-tag">Ekskluzywny klub muzyczny</div>
+          <div class="ph-btn" id="ph-btn1" style="background:#c59a69;color:#000">Utwórz konto</div>
+          <div class="ph-btn" style="border:1px solid #333;color:#fff">Mam już konto</div>
+        </div>
+      </div>
+    </div>
+    <div class="wiz-actions">
+      <button class="btn-back" onclick="prevStep()"><i class="fas fa-arrow-left"></i> Wróć</button>
+      <button class="btn-next" onclick="nextStep()">Dalej — Kolory <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- KROK 2: Kolory -->
+  <div class="step-panel" id="step-2">
+    <div class="wiz-card">
+      <h2><i class="fas fa-palette"></i> Kolory aplikacji</h2>
+      <p class="card-desc">Dostosuj kolory do identyfikacji wizualnej klubu.</p>
+      <div class="field">
+        <label>Kolor główny (przyciski, akcenty)</label>
+        <div class="color-row">
+          <div class="color-preview" id="cp-gold" style="background:#c59a69">
+            <input type="color" value="#c59a69" oninput="updateColor('gold',this.value)">
+          </div>
+          <input class="color-val" id="cv-gold" value="#c59a69" oninput="updateColorText('gold',this.value)" maxlength="7">
+        </div>
+      </div>
+      <div class="field">
+        <label>Kolor tła</label>
+        <div class="color-row">
+          <div class="color-preview" id="cp-bg" style="background:#000000">
+            <input type="color" value="#000000" oninput="updateColor('bg',this.value)">
+          </div>
+          <input class="color-val" id="cv-bg" value="#000000" oninput="updateColorText('bg',this.value)" maxlength="7">
+        </div>
+      </div>
+      <div class="field">
+        <label>Kolor kart / paneli</label>
+        <div class="color-row">
+          <div class="color-preview" id="cp-card" style="background:#1c1c1e">
+            <input type="color" value="#1c1c1e" oninput="updateColor('card',this.value)">
+          </div>
+          <input class="color-val" id="cv-card" value="#1c1c1e" oninput="updateColorText('card',this.value)" maxlength="7">
+        </div>
+      </div>
+      <div style="margin-top:.5rem">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.8px">Gotowe palety</div>
+        <button class="palette-btn" style="background:#c59a69;color:#000" onclick="applyPalette('#c59a69','#000000','#1c1c1e')">Złoto</button>
+        <button class="palette-btn" style="background:#e63946;color:#fff" onclick="applyPalette('#e63946','#0d0d0d','#1a1a1a')">Czerwień</button>
+        <button class="palette-btn" style="background:#7c3aed;color:#fff" onclick="applyPalette('#7c3aed','#09090f','#16162a')">Fiolet</button>
+        <button class="palette-btn" style="background:#0ea5e9;color:#fff" onclick="applyPalette('#0ea5e9','#020917','#0f1929')">Błękit</button>
+        <button class="palette-btn" style="background:#10b981;color:#fff" onclick="applyPalette('#10b981','#011208','#0d1f18')">Zieleń</button>
+      </div>
+    </div>
+    <div class="wiz-actions">
+      <button class="btn-back" onclick="prevStep()"><i class="fas fa-arrow-left"></i> Wróć</button>
+      <button class="btn-next" onclick="nextStep()">Dalej — Funkcje <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- KROK 3: Funkcje -->
+  <div class="step-panel" id="step-3">
+    <div class="wiz-card">
+      <h2><i class="fas fa-sliders"></i> Funkcje aplikacji</h2>
+      <p class="card-desc">Włącz funkcje dostępne dla Twoich klubowiczów.</p>
+      <div class="toggle-row"><div><div class="tlabel">Darmowe wejście</div><small>Wejście bez kolejki wybrany dzień</small></div><button class="tog on" id="tog-entry" onclick="this.classList.toggle('on')"></button></div>
+      <div class="toggle-row"><div><div class="tlabel">Zniżki na barze</div><small>Promocje na drinki dla członków</small></div><button class="tog on" id="tog-bar" onclick="this.classList.toggle('on')"></button></div>
+      <div class="toggle-row"><div><div class="tlabel">Rezerwacja loży</div><small>Link do zewnętrznego systemu</small></div><button class="tog on" id="tog-rez" onclick="this.classList.toggle('on')"></button></div>
+      <div class="toggle-row"><div><div class="tlabel">Wydarzenia</div><small>Link do Facebook Events</small></div><button class="tog on" id="tog-events" onclick="this.classList.toggle('on')"></button></div>
+    </div>
+    <div class="wiz-card">
+      <h2><i class="fas fa-door-open"></i> Ustawienia darmowego wejścia</h2>
+      <div class="field-row">
+        <div class="field"><label>Dzień</label>
+          <select id="freeEntryDay">
+            <option>Piątek</option><option>Sobota</option><option>Piątek i Sobota</option><option>Każdy dzień</option>
+          </select>
+        </div>
+        <div class="field"><label>Do godziny</label><input id="freeEntryUntil" type="time" value="23:00"></div>
+      </div>
+      <div class="field"><label>Czas aktywności kodu (minuty)</label><input id="freeEntryMinutes" type="number" value="10" min="1" max="60"></div>
+    </div>
+    <div class="wiz-card">
+      <h2><i class="fas fa-link"></i> Linki zewnętrzne</h2>
+      <div class="field"><label>URL rezerwacji</label><input id="reservationUrl" type="url" placeholder="https://..."></div>
+      <div class="field"><label>Facebook</label><input id="facebookUrl" type="url" placeholder="https://facebook.com/..."></div>
+      <div class="field"><label>Instagram</label><input id="instagramUrl" type="url" placeholder="https://instagram.com/..."></div>
+    </div>
+    <div class="wiz-actions">
+      <button class="btn-back" onclick="prevStep()"><i class="fas fa-arrow-left"></i> Wróć</button>
+      <button class="btn-next" onclick="nextStep()">Dalej — PIN admina <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- KROK 4: PIN -->
+  <div class="step-panel" id="step-4">
+    <div class="wiz-card">
+      <h2><i class="fas fa-shield-halved"></i> PIN administratora</h2>
+      <p class="card-desc">Ustaw 4-cyfrowy PIN do panelu admina. Zapamiętaj go dobrze.</p>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;text-align:center">Nowy PIN</p>
+      <div class="pin-row">
+        <input class="pin-digit" id="pin0" type="password" inputmode="numeric" maxlength="1" oninput="pinMove(this,0,'A')">
+        <input class="pin-digit" id="pin1" type="password" inputmode="numeric" maxlength="1" oninput="pinMove(this,1,'A')">
+        <input class="pin-digit" id="pin2" type="password" inputmode="numeric" maxlength="1" oninput="pinMove(this,2,'A')">
+        <input class="pin-digit" id="pin3" type="password" inputmode="numeric" maxlength="1" oninput="pinMove(this,3,'A')">
+      </div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;text-align:center">Potwierdź PIN</p>
+      <div class="pin-row">
+        <input class="pin-digit" id="pin4" type="password" inputmode="numeric" maxlength="1" oninput="pinMove(this,4,'B')">
+        <input class="pin-digit" id="pin5" type="password" inputmode="numeric" maxlength="1" oninput="pinMove(this,5,'B')">
+        <input class="pin-digit" id="pin6" type="password" inputmode="numeric" maxlength="1" oninput="pinMove(this,6,'B')">
+        <input class="pin-digit" id="pin7" type="password" inputmode="numeric" maxlength="1" oninput="pinMove(this,7,'B')">
+      </div>
+      <div id="pin-error" style="display:none;color:var(--danger);font-size:.8rem;text-align:center;margin-top:.5rem"></div>
+      <div class="notice" style="margin-top:1rem"><i class="fas fa-lock"></i>PIN możesz zmienić w ustawieniach panelu admina.</div>
+    </div>
+    <div class="wiz-actions">
+      <button class="btn-back" onclick="prevStep()"><i class="fas fa-arrow-left"></i> Wróć</button>
+      <button class="btn-next" onclick="finishSetup()"><i class="fas fa-rocket"></i> Uruchom aplikację</button>
+    </div>
+  </div>
+
+  <!-- GOTOWE -->
+  <div class="step-panel" id="step-done">
+    <div class="wiz-card" style="text-align:center;padding:2.5rem 2rem">
+      <div class="done-icon"><i class="fas fa-check"></i></div>
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:.5rem">Aplikacja gotowa!</h2>
+      <p style="color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:2rem">Konfiguracja zapisana. Możesz teraz otworzyć aplikację lub przejść do panelu admina.</p>
+      <button class="btn-launch" style="background:var(--gold);color:#000" onclick="window.location.href='/'">
+        <i class="fas fa-mobile-alt"></i> Otwórz aplikację
+      </button>
+      <button class="btn-launch" style="background:transparent;border:1.5px solid var(--border);color:var(--muted)" onclick="window.location.href='/admin.html'">
+        <i class="fas fa-shield-halved"></i> Panel admina
+      </button>
+    </div>
+  </div>
+
+</div>
+<script>
+let currentStep = 0;
+const TOTAL = 5;
+let logoFile = null;
+let heroFile = null;
+let colors = { gold: '#c59a69', bg: '#000000', card: '#1c1c1e' };
+let logoPaths = { logo: '', hero: '' };
+
+function updateDots(step) {
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.getElementById('dot-' + i);
+    if (!d) continue;
+    d.className = 'step-dot';
+    if (i < step) d.classList.add('done');
+    else if (i === step) d.classList.add('active');
+  }
+}
+
+function nextStep() {
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  currentStep++;
+  if (currentStep >= TOTAL) {
+    document.getElementById('step-done').classList.add('active');
+    document.querySelector('.steps-bar').style.display = 'none';
+  } else {
+    document.getElementById('step-' + currentStep).classList.add('active');
+    updateDots(currentStep);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function prevStep() {
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  currentStep--;
+  document.getElementById('step-' + currentStep).classList.add('active');
+  updateDots(currentStep);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleLogo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  logoFile = file;
+  document.getElementById('logo-fname').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('logo-preview-img');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    const ph = document.getElementById('ph-logo-img');
+    ph.src = e.target.result;
+    ph.style.display = 'block';
+    document.getElementById('ph-name').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleHero(input) {
+  const file = input.files[0];
+  if (!file) return;
+  heroFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('hero-preview-img').src = e.target.result;
+    document.getElementById('hero-preview-img').style.display = 'block';
+    document.getElementById('ph-hero').style.backgroundImage = 'url(' + e.target.result + ')';
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateColor(key, val) {
+  colors[key] = val;
+  document.getElementById('cp-' + key).style.background = val;
+  document.getElementById('cv-' + key).value = val;
+  if (key === 'gold') {
+    document.getElementById('ph-btn1').style.background = val;
+    document.getElementById('ph-name').style.color = val;
+  }
+}
+
+function updateColorText(key, val) {
+  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+    colors[key] = val;
+    document.getElementById('cp-' + key).style.background = val;
+    document.getElementById('cp-' + key).querySelector('input').value = val;
+    if (key === 'gold') {
+      document.getElementById('ph-btn1').style.background = val;
+      document.getElementById('ph-name').style.color = val;
+    }
+  }
+}
+
+function applyPalette(gold, bg, card) {
+  ['gold','bg','card'].forEach((k, i) => {
+    const vals = [gold, bg, card];
+    updateColor(k, vals[i]);
+    document.getElementById('cp-' + k).querySelector('input').value = vals[i];
+  });
+}
+
+function pinMove(el, idx, group) {
+  el.value = el.value.replace(/\D/, '').slice(-1);
+  const maxIdx = group === 'A' ? 3 : 7;
+  if (el.value && idx < maxIdx) {
+    document.getElementById('pin' + (idx + 1)).focus();
+  }
+}
+
+async function finishSetup() {
+  const pin1 = [0,1,2,3].map(i => document.getElementById('pin'+i).value).join('');
+  const pin2 = [4,5,6,7].map(i => document.getElementById('pin'+i).value).join('');
+  const errEl = document.getElementById('pin-error');
+
+  if (pin1.length < 4 || pin2.length < 4) {
+    errEl.textContent = '⚠ Wpisz pełny 4-cyfrowy PIN';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (pin1 !== pin2) {
+    errEl.textContent = '⚠ Piny się nie zgadzają';
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  if (logoFile) {
+    const fd = new FormData();
+    fd.append('logo', logoFile);
+    const r = await fetch('/api/upload-logo', { method: 'POST', body: fd });
+    const j = await r.json();
+    logoPaths.logo = j.path;
+  }
+
+  if (heroFile) {
+    const fd = new FormData();
+    fd.append('logo', heroFile);
+    fd.append('isHero', '1');
+    const r = await fetch('/api/upload-logo', { method: 'POST', body: fd });
+    const j = await r.json();
+    logoPaths.hero = j.path;
+  }
+
+  const config = {
+    setupDone: true,
+    clubName: document.getElementById('clubName').value,
+    clubTagline: document.getElementById('clubTagline').value,
+    clubCity: document.getElementById('clubCity').value,
+    clubAddress: document.getElementById('clubAddress').value,
+    clubPhone: document.getElementById('clubPhone').value,
+    clubEmail: document.getElementById('clubEmail').value,
+    minAge: parseInt(document.getElementById('minAge').value),
+    colorGold: colors.gold,
+    colorBg: colors.bg,
+    colorCard: colors.card,
+    logoPath: logoPaths.logo || '',
+    heroImage: logoPaths.hero || '',
+    freeEntryEnabled: document.getElementById('tog-entry').classList.contains('on'),
+    freeEntryDay: document.getElementById('freeEntryDay').value,
+    freeEntryUntil: document.getElementById('freeEntryUntil').value,
+    freeEntryMinutes: parseInt(document.getElementById('freeEntryMinutes').value),
+    reservationUrl: document.getElementById('reservationUrl').value,
+    facebookUrl: document.getElementById('facebookUrl').value,
+    instagramUrl: document.getElementById('instagramUrl').value,
+    adminPin: pin1
+  };
+
+  await fetch('/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(config)
+  });
+
+  nextStep();
+}
+
+document.getElementById('clubName').addEventListener('input', e => {
+  document.getElementById('ph-name').textContent = e.target.value || 'Nazwa klubu';
+});
+document.getElementById('clubTagline').addEventListener('input', e => {
+  document.getElementById('ph-tag').textContent = e.target.value;
+});
+</script>
+</body>
+</html>

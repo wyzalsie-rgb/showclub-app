@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wejściówka — ShowClub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--gold:#c59a69;--bg:#000;--card:#1c1c1e;--muted:#9a9a9a;--success:#4ade80;--danger:#f87171;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;}
+.wrap{width:100%;max-width:420px;}
+#screen-loading{text-align:center;}
+.spinner{width:48px;height:48px;border:3px solid #222;border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#screen-pending{display:none;}
+#screen-active{display:none;text-align:center;}
+#screen-admitted{display:none;text-align:center;}
+#screen-expired{display:none;text-align:center;}
+#screen-error{display:none;text-align:center;}
+.club-header{text-align:center;margin-bottom:1.5rem;}
+.club-header img{height:2.5rem;filter:brightness(10);margin:.5rem auto;display:block;}
+.club-name-text{color:var(--gold);font-size:1.3rem;font-weight:800;}
+.club-header p{color:var(--muted);font-size:.82rem;margin-top:.3rem;}
+.ticket-box{background:var(--card);border:1px solid #333;border-radius:20px;padding:2rem;text-align:center;margin-bottom:1.2rem;}
+.ticket-icon{width:80px;height:80px;border-radius:50%;background:rgba(197,154,105,.1);border:2px solid rgba(197,154,105,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:2rem;color:var(--gold);}
+.ticket-box h2{font-size:1.4rem;font-weight:800;margin-bottom:.5rem;}
+.ticket-box .owner{color:var(--muted);font-size:.9rem;margin-bottom:1.5rem;}
+.ticket-box .owner strong{color:#fff;}
+.warning-box{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:12px;padding:1rem;margin-bottom:1.2rem;}
+.warning-box p{color:#fca5a5;font-size:.85rem;line-height:1.5;text-align:center;}
+.info-list{list-style:none;text-align:left;margin-bottom:1.5rem;}
+.info-list li{display:flex;align-items:center;gap:.7rem;font-size:.88rem;padding:.5rem 0;border-bottom:1px solid #222;}
+.info-list li:last-child{border-bottom:none;}
+.info-list i{color:var(--gold);font-size:.9rem;width:16px;text-align:center;}
+.btn-activate{width:100%;background:var(--gold);color:#000;border:none;border-radius:14px;padding:1.1rem;font-size:1.1rem;font-weight:800;cursor:pointer;transition:opacity .2s;}
+.btn-activate:hover{opacity:.9;}
+.btn-activate:disabled{opacity:.5;cursor:not-allowed;}
+.timer-ring-wrap{position:relative;width:220px;height:220px;margin:0 auto 1.5rem;}
+.timer-ring-wrap svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:#1c1c1e;stroke-width:10;}
+.ring-fill{fill:none;stroke:var(--gold);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s linear;stroke-dasharray:628;stroke-dashoffset:0;}
+.timer-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.timer-num{font-size:3.5rem;font-weight:800;letter-spacing:-2px;line-height:1;}
+.timer-label{font-size:.72rem;color:var(--muted);margin-top:.2rem;text-transform:uppercase;letter-spacing:1px;}
+.active-status{display:inline-flex;align-items:center;gap:.5rem;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);border-radius:20px;padding:.4rem 1rem;font-size:.85rem;font-weight:700;color:var(--success);margin-bottom:1.2rem;}
+.active-status .dot{width:8px;height:8px;border-radius:50%;background:var(--success);animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.active-box{background:var(--card);border:1px solid #333;border-radius:16px;padding:1.2rem;margin-bottom:1rem;}
+.owner-row{display:flex;align-items:center;gap:.7rem;}
+.active-avatar{width:40px;height:40px;border-radius:50%;background:rgba(197,154,105,.2);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:var(--gold);flex-shrink:0;}
+.active-name{font-size:1rem;font-weight:700;}
+.active-sub{font-size:.75rem;color:var(--muted);}
+.qr-box{background:var(--card);border:1px solid #333;border-radius:16px;padding:1.2rem;margin-bottom:1rem;text-align:center;}
+.qr-box img{border-radius:8px;width:160px;height:160px;display:block;margin:0 auto;}
+.qr-box p{font-size:.75rem;color:var(--muted);margin-top:.6rem;}
+.show-instruction{color:var(--muted);font-size:.82rem;line-height:1.5;text-align:center;padding:0 1rem;margin-bottom:1.5rem;}
+.admitted-icon{width:100px;height:100px;border-radius:50%;background:rgba(74,222,128,.1);border:2px solid rgba(74,222,128,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2.5rem;color:var(--success);}
+.expired-icon{width:80px;height:80px;border-radius:50%;background:rgba(248,113,113,.1);border:2px solid rgba(248,113,113,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:2rem;color:var(--danger);}
+.error-icon{width:80px;height:80px;border-radius:50%;background:rgba(248,113,113,.1);border:2px solid rgba(248,113,113,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:2rem;color:var(--danger);}
+.btn-back{display:inline-block;margin-top:1.5rem;color:var(--muted);font-size:.85rem;text-decoration:none;border:1px solid #333;border-radius:10px;padding:.6rem 1.2rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOADING -->
+  <div id="screen-loading">
+    <div class="spinner"></div>
+    <p style="color:var(--muted);font-size:.9rem">Sprawdzam wejściówkę...</p>
+  </div>
+
+  <!-- PENDING -->
+  <div id="screen-pending">
+    <div class="club-header">
+      <img id="p-logo" src="" onerror="this.style.display='none'">
+      <div id="p-clubname" class="club-name-text"></div>
+      <p id="p-tagline"></p>
+    </div>
+    <div class="ticket-box">
+      <div class="ticket-icon"><i class="fas fa-ticket"></i></div>
+      <h2>Darmowa wejściówka</h2>
+      <p class="owner">Właściciel: <strong id="p-name"></strong></p>
+      <ul class="info-list">
+        <li><i class="fas fa-calendar"></i><span id="p-day">Piątek</span></li>
+        <li><i class="fas fa-clock"></i>Ważna do godziny <strong id="p-until">23:00</strong></li>
+        <li><i class="fas fa-hourglass-half"></i>Po aktywacji masz <strong id="p-minutes">10</strong> minut na wejście</li>
+      </ul>
+    </div>
+    <div class="warning-box">
+      <p><i class="fas fa-triangle-exclamation"></i> <strong>Nie aktywuj z góry!</strong><br>
+      Kliknij przycisk dopiero stojąc przy wejściu do klubu. Po aktywacji licznik nie zatrzymuje się.</p>
+    </div>
+    <button class="btn-activate" onclick="activateTicket()">
+      <i class="fas fa-door-open"></i> &nbsp; AKTYWUJ WEJŚCIÓWKĘ
+    </button>
+  </div>
+
+  <!-- ACTIVE -->
+  <div id="screen-active">
+    <div class="club-header">
+      <img id="a-logo" src="" onerror="this.style.display='none'">
+      <div id="a-clubname" class="club-name-text"></div>
+    </div>
+    <div class="active-status">
+      <div class="dot"></div>
+      Wejściówka aktywna
+    </div>
+    <div class="timer-ring-wrap">
+      <svg width="220" height="220" viewBox="0 0 220 220">
+        <circle class="ring-bg" cx="110" cy="110" r="100"/>
+        <circle class="ring-fill" id="ring" cx="110" cy="110" r="100"/>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-num" id="t-display">10:00</div>
+        <div class="timer-label">pozostało</div>
+      </div>
+    </div>
+    <div class="active-box">
+      <div class="owner-row">
+        <div class="active-avatar" id="a-avatar">?</div>
+        <div>
+          <div class="active-name" id="a-name"></div>
+          <div class="active-sub">Wejściówka zatwierdzona</div>
+        </div>
+        <i class="fas fa-check-circle" style="color:var(--success);font-size:1.4rem;margin-left:auto"></i>
+      </div>
+    </div>
+    <div class="qr-box">
+      <div id="qr-loading" style="padding:1rem;color:var(--muted);font-size:.82rem"><i class="fas fa-spinner fa-spin"></i> Generuję kod QR...</div>
+      <img id="qr-img" src="" alt="QR" style="display:none">
+      <p><i class="fas fa-qrcode" style="color:var(--gold)"></i> Pokaż ten kod selekcjonerowi do zeskanowania</p>
+    </div>
+    <p class="show-instruction">
+      <i class="fas fa-mobile-alt" style="color:var(--gold)"></i>
+      Pokaż ten ekran obsłudze przy wejściu do klubu
+    </p>
+  </div>
+
+  <!-- ADMITTED -->
+  <div id="screen-admitted">
+    <div class="admitted-icon"><i class="fas fa-check-double"></i></div>
+    <h2 style="font-size:1.6rem;font-weight:800;color:var(--success);margin-bottom:.5rem">Wejście zatwierdzone!</h2>
+    <p style="color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:.5rem">Selekcjoner zatwierdził Twoje wejście.</p>
+    <p style="color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:2rem">Miłej zabawy w <strong id="adm-clubname" style="color:#fff"></strong>!</p>
+    <a href="/index.html" style="display:inline-block;background:var(--gold);color:#000;padding:.9rem 2rem;border-radius:12px;font-weight:800;font-size:.95rem;text-decoration:none">
+      Wróć do aplikacji
+    </a>
+  </div>
+
+  <!-- EXPIRED -->
+  <div id="screen-expired">
+    <div class="expired-icon"><i class="fas fa-hourglass-end"></i></div>
+    <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:.5rem">Wejściówka wygasła</h2>
+    <p style="color:var(--muted);font-size:.9rem;line-height:1.5">Czas na wejście minął.</p>
+    <a href="/index.hmtl" class="btn-back"><i class="fas fa-arrow-left"></i> Wróć do aplikacji</a>
+  </div>
+
+  <!-- ERROR -->
+  <div id="screen-error">
+    <div class="error-icon"><i class="fas fa-ban"></i></div>
+    <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:.5rem" id="error-title">Błąd</h2>
+    <p style="color:var(--muted);font-size:.9rem;line-height:1.5" id="error-msg"></p>
+    <a href="/" class="btn-back"><i class="fas fa-arrow-left"></i> Wróć do aplikacji</a>
+  </div>
+
+</div>
+<script>
+let CFG = {};
+let token = '';
+let timerInterval = null;
+let admitCheckInterval = null;
+const CIRCUMFERENCE = 628;
+
+function show(id) {
+  ['loading','pending','active','admitted','expired','error'].forEach(s => {
+    document.getElementById('screen-' + s).style.display = s === id ? 'block' : 'none';
+  });
+}
+
+function fmt(sec) {
+  const m = Math.floor(Math.max(0,sec)/60);
+  const s = Math.max(0,sec)%60;
+  return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+}
+
+function startCountdown(remaining, total) {
+  clearInterval(timerInterval);
+  updateRing(remaining, total);
+  timerInterval = setInterval(() => {
+    remaining--;
+    updateRing(remaining, total);
+    if (remaining <= 0) { clearInterval(timerInterval); show('expired'); }
+  }, 1000);
+}
+
+function updateRing(remaining, total) {
+  document.getElementById('t-display').textContent = fmt(remaining);
+  const pct = Math.max(0, remaining/total);
+  document.getElementById('ring').style.strokeDashoffset = CIRCUMFERENCE*(1-pct);
+  const ring = document.getElementById('ring');
+  if (remaining < 60) ring.style.stroke = 'var(--danger)';
+  else if (remaining < 180) ring.style.stroke = '#fbbf24';
+  else ring.style.stroke = 'var(--gold)';
+}
+
+function applyConfig() {
+  const g = CFG.colorGold || '#c59a69';
+  document.documentElement.style.setProperty('--gold', g);
+  if (CFG.logoPath) {
+    document.getElementById('p-logo').src = CFG.logoPath;
+    document.getElementById('a-logo').src = CFG.logoPath;
+  }
+  document.getElementById('p-clubname').textContent = CFG.clubName || '';
+  document.getElementById('a-clubname').textContent = CFG.clubName || '';
+  document.getElementById('adm-clubname').textContent = CFG.clubName || '';
+  document.getElementById('p-tagline').textContent = CFG.clubTagline || '';
+  document.getElementById('p-day').textContent = CFG.freeEntryDay || 'Piątek';
+  document.getElementById('p-until').textContent = CFG.freeEntryUntil || '23:00';
+  document.getElementById('p-minutes').textContent = CFG.freeEntryMinutes || 10;
+}
+
+async function loadQR() {
+  try {
+    const r = await fetch(`/api/ticket/qr/${token}`);
+    const d = await r.json();
+    if (d.ok) {
+      document.getElementById('qr-loading').style.display = 'none';
+      const img = document.getElementById('qr-img');
+      img.src = d.qr;
+      img.style.display = 'block';
+    }
+  } catch(e) {
+    document.getElementById('qr-loading').textContent = 'Błąd generowania QR';
+  }
+}
+
+function startAdmitPolling() {
+  clearInterval(admitCheckInterval);
+  admitCheckInterval = setInterval(async () => {
+    try {
+      const r = await fetch(`/api/ticket/door/${token}`);
+      const d = await r.json();
+      if (d.ok && d.status === 'admitted') {
+        clearInterval(admitCheckInterval);
+        clearInterval(timerInterval);
+        show('admitted');
+      }
+    } catch(e) {}
+  }, 3000);
+}
+
+async function checkTicket() {
+  const r = await fetch(`/api/ticket/check/${token}`);
+  const data = await r.json();
+  if (!data.ok) {
+    show('error');
+    document.getElementById('error-title').textContent = 'Nieprawidłowa wejściówka';
+    document.getElementById('error-msg').textContent = data.error || 'Ten link jest nieważny.';
+    return;
+  }
+  if (data.status === 'pending') {
+    document.getElementById('p-name').textContent = data.name;
+    show('pending');
+  } else if (data.status === 'active') {
+    showActive(data.name, data.remaining, data.total);
+  } else if (data.status === 'admitted') {
+    show('admitted');
+  } else if (data.status === 'expired') {
+    show('expired');
+  }
+}
+
+async function activateTicket() {
+  const btn = document.querySelector('.btn-activate');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Aktywuję...';
+  try {
+    const r = await fetch(`/api/ticket/activate/${token}`, { method: 'POST' });
+    const data = await r.json();
+    if (!data.ok) {
+      show('error');
+      document.getElementById('error-title').textContent = 'Błąd aktywacji';
+      document.getElementById('error-msg').textContent = data.error;
+      return;
+    }
+    showActive(data.name, data.remaining, data.total);
+  } catch(e) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-door-open"></i> &nbsp; AKTYWUJ WEJŚCIÓWKĘ';
+    alert('Błąd połączenia. Sprawdź internet.');
+  }
+}
+
+function showActive(name, remaining, total) {
+  document.getElementById('a-name').textContent = name;
+  const initials = name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('a-avatar').textContent = initials;
+  show('active');
+  startCountdown(remaining, total);
+  loadQR();
+  startAdmitPolling();
+}
+
+async function init() {
+  const params = new URLSearchParams(window.location.search);
+  token = params.get('token');
+  if (!token) {
+    show('error');
+    document.getElementById('error-title').textContent = 'Brak tokena';
+    document.getElementById('error-msg').textContent = 'Link jest nieprawidłowy.';
+    return;
+  }
+  const configRes = await fetch('/api/config');
+  CFG = await configRes.json();
+  applyConfig();
+  await checkTicket();
+}
+
+init();
+</script>
+</body>
+</html>

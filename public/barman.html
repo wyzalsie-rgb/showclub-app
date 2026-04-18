@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Barmana — ShowClub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--gold:#c59a69;--bg:#000;--card:#1c1c1e;--muted:#9a9a9a;--success:#4ade80;--danger:#f87171;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;}
+.wrap{width:100%;max-width:420px;}
+.spinner{width:48px;height:48px;border:3px solid #222;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.header{text-align:center;margin-bottom:2rem;}
+.header img{height:2rem;filter:brightness(10);margin-bottom:.5rem;display:block;margin-left:auto;margin-right:auto;}
+.club-name{color:var(--gold);font-size:1.1rem;font-weight:800;}
+.badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(197,154,105,.1);border:1px solid rgba(197,154,105,.3);border-radius:20px;padding:.3rem .8rem;font-size:.72rem;font-weight:700;color:var(--gold);margin-top:.4rem;}
+#barman-login{text-align:center;}
+.pin-row{display:flex;gap:.6rem;justify-content:center;margin-bottom:1rem;}
+.pin-d{width:54px;height:62px;background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:14px;color:#fff;font-size:1.8rem;font-weight:800;text-align:center;outline:none;font-family:inherit;}
+.pin-d:focus{border-color:var(--gold);}
+#barman-main{display:none;}
+.result-box{border-radius:20px;padding:1.5rem;text-align:center;margin-bottom:1.2rem;}
+.box-active{background:rgba(74,222,128,.05);border:2px solid rgba(74,222,128,.3);}
+.box-danger{background:rgba(248,113,113,.05);border:2px solid rgba(248,113,113,.3);}
+.box-warn{background:rgba(251,191,36,.05);border:2px solid rgba(251,191,36,.3);}
+.box-pending{background:rgba(197,154,105,.05);border:2px solid rgba(197,154,105,.3);}
+.result-icon{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem;}
+.icon-active{background:rgba(74,222,128,.1);color:var(--success);}
+.icon-danger{background:rgba(248,113,113,.1);color:var(--danger);}
+.icon-gold{background:rgba(197,154,105,.1);color:var(--gold);}
+.user-card{background:var(--card);border:1px solid #333;border-radius:16px;padding:1.2rem;margin-bottom:1.2rem;}
+.user-card-inner{display:flex;align-items:center;gap:1rem;}
+.user-avatar-img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex-shrink:0;}
+.user-avatar-placeholder{width:64px;height:64px;border-radius:50%;background:rgba(197,154,105,.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:var(--gold);flex-shrink:0;border:2px solid var(--gold);}
+.user-name{font-size:1.1rem;font-weight:800;}
+.user-email{font-size:.78rem;color:var(--muted);margin-top:.2rem;}
+.btn-gold{width:100%;background:var(--gold);color:#000;border:none;border-radius:14px;padding:1rem;font-size:1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:opacity .2s;margin-bottom:.6rem;}
+.btn-gold:hover{opacity:.9;}
+.btn-gold:disabled{opacity:.4;cursor:not-allowed;}
+.btn-secondary{width:100%;background:transparent;border:1.5px solid #333;border-radius:14px;padding:.9rem;color:var(--muted);font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.btn-secondary:hover{border-color:#555;color:#fff;}
+.token-input-wrap{display:flex;gap:.5rem;margin-bottom:1rem;}
+.token-input{flex:1;background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:12px;padding:.8rem 1rem;color:#fff;font-size:.9rem;font-family:inherit;outline:none;}
+.token-input:focus{border-color:var(--gold);}
+.voucher-info{background:var(--card);border:1px solid #333;border-radius:16px;padding:1.2rem;margin-bottom:1.2rem;text-align:center;}
+.voucher-img{width:100%;height:120px;border-radius:10px;object-fit:cover;margin-bottom:.8rem;}
+.voucher-img-placeholder{width:100%;height:80px;background:rgba(197,154,105,.05);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:rgba(197,154,105,.2);margin-bottom:.8rem;}
+.voucher-name{font-size:1.2rem;font-weight:800;margin-bottom:.2rem;}
+.voucher-price{font-size:1.5rem;font-weight:800;color:var(--gold);margin-bottom:.3rem;}
+.voucher-desc{font-size:.82rem;color:var(--muted);}
+.timer-display{font-size:2.5rem;font-weight:800;letter-spacing:-1px;margin:.8rem 0 .3rem;}
+.progress-track{height:6px;background:#222;border-radius:3px;overflow:hidden;margin-bottom:1rem;}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s linear;}
+.active-dot{width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;margin-right:.4rem;animation:pulse 1.5s infinite;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div id="barman-login">
+    <div class="header">
+      <img id="bl-logo" src="" onerror="this.style.display='none'">
+      <div class="club-name" id="bl-clubname">ShowClub</div>
+      <div class="badge"><i class="fas fa-cocktail"></i> Panel barmana</div>
+    </div>
+    <p style="color:var(--muted);font-size:.85rem;text-align:center;margin-bottom:1.5rem">Wpisz PIN aby uzyskać dostęp</p>
+    <div class="pin-row">
+      <input class="pin-d" id="bp0" type="password" inputmode="numeric" maxlength="1" oninput="bPin(this,0)">
+      <input class="pin-d" id="bp1" type="password" inputmode="numeric" maxlength="1" oninput="bPin(this,1)">
+      <input class="pin-d" id="bp2" type="password" inputmode="numeric" maxlength="1" oninput="bPin(this,2)">
+      <input class="pin-d" id="bp3" type="password" inputmode="numeric" maxlength="1" oninput="bPin(this,3)">
+    </div>
+    <div id="b-pin-err" style="display:none;color:var(--danger);font-size:.8rem;text-align:center;margin-bottom:.8rem">Nieprawidłowy PIN</div>
+    <button onclick="checkBarmanPin()" style="width:100%;background:var(--gold);color:#000;border:none;border-radius:14px;padding:1rem;font-weight:800;font-size:1rem;cursor:pointer">Zaloguj się</button>
+    <div style="margin-top:1rem;text-align:center">
+      <a href="/" style="color:var(--muted);font-size:.78rem;text-decoration:none">← Wróć do aplikacji</a>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="barman-main">
+    <div class="header">
+      <img id="bm-logo" src="" onerror="this.style.display='none'">
+      <div class="club-name" id="bm-clubname">ShowClub</div>
+      <div class="badge"><i class="fas fa-cocktail"></i> Panel barmana</div>
+    </div>
+
+    <!-- IDLE -->
+    <div id="b-idle">
+      <div class="result-box box-pending">
+        <div class="result-icon icon-gold"><i class="fas fa-qrcode"></i></div>
+        <h2 style="color:var(--gold);margin-bottom:.5rem">Gotowy do skanowania</h2>
+        <p style="color:var(--muted);font-size:.85rem">Zeskanuj kod QR vouchera lub wklej token ręcznie.</p>
+      </div>
+      <div class="token-input-wrap">
+        <input class="token-input" id="b-token-input" type="text" placeholder="Wklej token lub link...">
+        <button onclick="loadBarmanToken()" style="background:var(--gold);color:#000;border:none;border-radius:12px;padding:.8rem 1rem;font-weight:700;cursor:pointer;white-space:nowrap">
+          <i class="fas fa-search"></i>
+        </button>
+      </div>
+      <div style="margin-top:.5rem;text-align:center">
+        <a href="/" style="color:var(--muted);font-size:.78rem;text-decoration:none">← Wróć do aplikacji</a>
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div id="b-loading" style="text-align:center;display:none">
+      <div class="spinner"></div>
+      <p style="color:var(--muted)">Sprawdzam voucher...</p>
+    </div>
+
+    <!-- VOUCHER AKTYWNY — gotowy do realizacji -->
+    <div id="b-voucher" style="display:none">
+      <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);border-radius:20px;padding:.4rem 1rem;font-size:.82rem;font-weight:700;color:var(--success);margin-bottom:1rem">
+        <span class="active-dot"></span> Voucher aktywny
+      </div>
+
+      <!-- Info o użytkowniku -->
+      <div class="user-card">
+        <div class="user-card-inner">
+          <div id="b-v-avatar"></div>
+          <div>
+            <div class="user-name" id="b-v-username"></div>
+            <div class="user-email" id="b-v-email"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info o zniżce -->
+      <div class="voucher-info">
+        <div id="b-v-img-wrap"></div>
+        <div class="voucher-name" id="b-v-name"></div>
+        <div class="voucher-price" id="b-v-price"></div>
+        <div class="voucher-desc" id="b-v-desc"></div>
+        <div class="timer-display" id="b-v-timer" style="color:var(--success)">--:--</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="b-v-progress" style="background:var(--success)"></div>
+        </div>
+        <p style="font-size:.75rem;color:var(--muted)">pozostało na realizację</p>
+      </div>
+
+      <button class="btn-gold" id="b-realize-btn" onclick="realizeVoucher()">
+        <i class="fas fa-check-double"></i> ZREALIZUJ VOUCHER
+      </button>
+      <button class="btn-secondary" onclick="resetBarman()"><i class="fas fa-arrow-left"></i> Anuluj</button>
+    </div>
+
+    <!-- PENDING — voucher nieaktywowany -->
+    <div id="b-pending" style="display:none;text-align:center">
+      <div class="result-box box-warn">
+        <div class="result-icon" style="background:rgba(251,191,36,.1);color:#fbbf24"><i class="fas fa-clock"></i></div>
+        <h2 style="color:#fbbf24;margin-bottom:.5rem">Voucher nieaktywny</h2>
+        <p style="color:var(--muted)">Gość nie aktywował jeszcze vouchera. Poproś go o kliknięcie "Aktywuj przy barze" w aplikacji.</p>
+      </div>
+      <button class="btn-secondary" onclick="resetBarman()"><i class="fas fa-arrow-left"></i> Wróć</button>
+    </div>
+
+    <!-- JUŻ UŻYTY -->
+    <div id="b-used" style="display:none;text-align:center">
+      <div class="result-box box-warn">
+        <div class="result-icon" style="background:rgba(251,191,36,.1);color:#fbbf24"><i class="fas fa-triangle-exclamation"></i></div>
+        <h2 style="color:#fbbf24;margin-bottom:.5rem">Już zrealizowany</h2>
+        <p style="color:var(--muted)">Ten voucher został już wcześniej wykorzystany.</p>
+      </div>
+      <button class="btn-secondary" onclick="resetBarman()"><i class="fas fa-arrow-left"></i> Wróć</button>
+    </div>
+
+    <!-- WYGASŁY -->
+    <div id="b-expired" style="display:none;text-align:center">
+      <div class="result-box box-danger">
+        <div class="result-icon icon-danger"><i class="fas fa-hourglass-end"></i></div>
+        <h2 style="color:var(--danger);margin-bottom:.5rem">Voucher wygasł</h2>
+        <p style="color:var(--muted)">Czas na realizację minął. Voucher jest nieważny.</p>
+      </div>
+      <button class="btn-secondary" onclick="resetBarman()"><i class="fas fa-arrow-left"></i> Wróć</button>
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="b-success" style="display:none;text-align:center">
+      <div class="result-box box-active">
+        <div class="result-icon icon-active"><i class="fas fa-check-double"></i></div>
+        <h2 style="color:var(--success);margin-bottom:.5rem">Zrealizowano!</h2>
+        <p style="color:var(--muted)" id="b-success-text"></p>
+      </div>
+      <button class="btn-secondary" onclick="resetBarman()"><i class="fas fa-redo"></i> Skanuj kolejny</button>
+    </div>
+
+    <!-- ERROR -->
+    <div id="b-error" style="display:none;text-align:center">
+      <div class="result-box box-danger">
+        <div class="result-icon icon-danger"><i class="fas fa-ban"></i></div>
+        <h2 style="color:var(--danger);margin-bottom:.5rem">Błąd</h2>
+        <p style="color:var(--muted)" id="b-error-msg"></p>
+      </div>
+      <button class="btn-secondary" onclick="resetBarman()"><i class="fas fa-arrow-left"></i> Wróć</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let CFG = {};
+let currentVoucherToken = null;
+let voucherTimerInterval = null;
+
+async function init() {
+  const r = await fetch('/api/config');
+  CFG = await r.json();
+  const g = CFG.colorGold || '#c59a69';
+  document.documentElement.style.setProperty('--gold', g);
+  if (CFG.logoPath) {
+    document.getElementById('bl-logo').src = CFG.logoPath;
+    document.getElementById('bm-logo').src = CFG.logoPath;
+  }
+  document.getElementById('bl-clubname').textContent = CFG.clubName || 'ShowClub';
+  document.getElementById('bm-clubname').textContent = CFG.clubName || 'ShowClub';
+
+  if (sessionStorage.getItem('barmanAuth') === 'ok') {
+    document.getElementById('barman-login').style.display = 'none';
+    document.getElementById('barman-main').style.display = 'block';
+    const token = new URLSearchParams(window.location.search).get('token');
+    const livetoken = new URLSearchParams(window.location.search).get('livetoken');
+    if (livetoken) loadBarmanLiveToken(livetoken);
+    else if (token) loadBarmanToken(token);
+  }
+}
+
+function bPin(el, idx) {
+  el.value = el.value.replace(/\D/,'').slice(-1);
+  if (el.value && idx < 3) document.getElementById('bp'+(idx+1)).focus();
+  if (idx === 3 && el.value) checkBarmanPin();
+}
+
+async function checkBarmanPin() {
+  const pin = [0,1,2,3].map(i => document.getElementById('bp'+i).value).join('');
+  // Akceptuj PIN barmana LUB PIN admina jako backup
+  const barPin = CFG.barPin || CFG.adminPin;
+  if (pin === barPin || pin === CFG.adminPin) {
+    sessionStorage.setItem('barmanAuth','ok');
+    document.getElementById('barman-login').style.display = 'none';
+    document.getElementById('barman-main').style.display = 'block';
+    document.getElementById('b-pin-err').style.display = 'none';
+    const token = new URLSearchParams(window.location.search).get('token');
+    const livetoken = new URLSearchParams(window.location.search).get('livetoken');
+    if (livetoken) loadBarmanLiveToken(livetoken);
+    else if (token) loadBarmanToken(token);
+  } else {
+    document.getElementById('b-pin-err').style.display = 'block';
+    [0,1,2,3].forEach(i => document.getElementById('bp'+i).value = '');
+    document.getElementById('bp0').focus();
+  }
+}
+
+function showBarman(screen) {
+  ['idle','loading','voucher','pending','used','expired','success','error'].forEach(s => {
+    const el = document.getElementById('b-' + s);
+    if (el) el.style.display = s === screen ? 'block' : 'none';
+  });
+}
+
+async function loadBarmanToken(inputToken) {
+  let token = inputToken;
+  if (!token) {
+    const val = document.getElementById('b-token-input').value.trim();
+    if (!val) return;
+    token = val;
+    // Wyciągnij token z URL
+    if (val.includes('token=')) {
+      try {
+        const url = new URL(val.includes('http') ? val : 'http://x.com?' + val);
+        token = url.searchParams.get('token') || val;
+      } catch(e) {}
+    }
+  }
+
+  currentVoucherToken = token;
+  showBarman('loading');
+
+  try {
+    const r = await fetch(`/api/discounts/use/${token}`);
+    const data = await r.json();
+
+    if (!data.ok && data.status !== 'used') {
+      showBarman('error');
+      document.getElementById('b-error-msg').textContent = data.error || 'Nieprawidłowy token.';
+      return;
+    }
+
+    if (data.status === 'used') {
+      showBarman('used');
+      return;
+    }
+
+    if (data.status === 'expired') {
+      showBarman('expired');
+      return;
+    }
+
+    if (data.status === 'pending') {
+      showBarman('pending');
+      return;
+    }
+
+    if (data.status === 'active') {
+      showVoucherPanel(data);
+      return;
+    }
+
+    showBarman('error');
+    document.getElementById('b-error-msg').textContent = 'Nieznany status vouchera.';
+
+  } catch(e) {
+    showBarman('error');
+    document.getElementById('b-error-msg').textContent = 'Błąd połączenia z serwerem.';
+  }
+}
+
+function showVoucherPanel(data) {
+  const user = data.user;
+  const discount = data.discount;
+  const remaining = data.remaining;
+  const total = data.total;
+
+  // Avatar użytkownika
+  const initials = (user.name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const avatarWrap = document.getElementById('b-v-avatar');
+  if (user.avatar) {
+    avatarWrap.innerHTML = `<img src="${user.avatar}" class="user-avatar-img" alt="">`;
+  } else {
+    avatarWrap.innerHTML = `<div class="user-avatar-placeholder">${initials}</div>`;
+  }
+  document.getElementById('b-v-username').textContent = user.name || '—';
+  document.getElementById('b-v-email').textContent = user.email || '';
+
+  // Zdjęcie zniżki
+  const imgWrap = document.getElementById('b-v-img-wrap');
+  if (discount.image_path) {
+    imgWrap.innerHTML = `<img src="${discount.image_path}" class="voucher-img" alt="">`;
+  } else {
+    imgWrap.innerHTML = `<div class="voucher-img-placeholder"><i class="fas fa-martini-glass-citrus"></i></div>`;
+  }
+  document.getElementById('b-v-name').textContent = discount.name || '';
+  document.getElementById('b-v-price').textContent = discount.price || '';
+  document.getElementById('b-v-desc').textContent = discount.description || '';
+
+  showBarman('voucher');
+  startVoucherTimer(remaining, total);
+}
+
+function startVoucherTimer(remaining, total) {
+  if (voucherTimerInterval) clearInterval(voucherTimerInterval);
+  updateVoucherTimer(remaining, total);
+  voucherTimerInterval = setInterval(() => {
+    remaining--;
+    updateVoucherTimer(remaining, total);
+    if (remaining <= 0) {
+      clearInterval(voucherTimerInterval);
+      showBarman('expired');
+    }
+  }, 1000);
+}
+
+function updateVoucherTimer(remaining, total) {
+  const m = Math.floor(Math.max(0,remaining)/60);
+  const s = Math.max(0,remaining)%60;
+  const timerEl = document.getElementById('b-v-timer');
+  const progressEl = document.getElementById('b-v-progress');
+  timerEl.textContent = (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  const pct = Math.max(0, remaining/total*100);
+  progressEl.style.width = pct + '%';
+  if (remaining < 120) {
+    timerEl.style.color = 'var(--danger)';
+    progressEl.style.background = 'var(--danger)';
+  } else if (remaining < 300) {
+    timerEl.style.color = '#fbbf24';
+    progressEl.style.background = '#fbbf24';
+  } else {
+    timerEl.style.color = 'var(--success)';
+    progressEl.style.background = 'var(--success)';
+  }
+}
+
+async function realizeVoucher() {
+  const btn = document.getElementById('b-realize-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Realizuję...';
+  if (voucherTimerInterval) clearInterval(voucherTimerInterval);
+
+  try {
+    const r = await fetch(`/api/discounts/use/${currentVoucherToken}/realize`, { method: 'POST' });
+    const data = await r.json();
+    if (data.ok) {
+      const name = data.discount?.name || 'zniżka';
+      const user = data.user?.name || 'gościa';
+      document.getElementById('b-success-text').textContent = `"${name}" zrealizowana dla ${user}.`;
+      showBarman('success');
+    } else if (data.alreadyUsed) {
+      showBarman('used');
+    } else {
+      showBarman('error');
+      document.getElementById('b-error-msg').textContent = data.error || 'Błąd realizacji.';
+    }
+  } catch(e) {
+    showBarman('error');
+    document.getElementById('b-error-msg').textContent = 'Błąd połączenia.';
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-check-double"></i> ZREALIZUJ VOUCHER';
+}
+
+async function loadBarmanLiveToken(token) {
+  currentVoucherToken = token;
+  showBarman('loading');
+  try {
+    const r = await fetch(`/api/live-promos/realize/${token}`, { method: 'POST' });
+    const data = await r.json();
+    if (data.ok) {
+      const name = data.promo?.title || 'Promocja Live';
+      const pct = data.promo?.discount_percent ? ` (${data.promo.discount_percent}% OFF)` : '';
+      const user = data.user?.name || 'gościa';
+      document.getElementById('b-success-text').textContent = `Live Promo "${name}"${pct} zrealizowana dla ${user}.`;
+      showBarman('success');
+    } else if (data.alreadyUsed) {
+      showBarman('used');
+    } else if (data.error === 'Nie jest aktywowany.') {
+      showBarman('pending');
+    } else if (data.error === 'Voucher wygasł.') {
+      showBarman('expired');
+    } else {
+      showBarman('error');
+      document.getElementById('b-error-msg').textContent = data.error || 'Błąd realizacji Live Promo.';
+    }
+  } catch(e) {
+    showBarman('error');
+    document.getElementById('b-error-msg').textContent = 'Błąd połączenia z serwerem.';
+  }
+}
+
+function resetBarman() {
+  if (voucherTimerInterval) clearInterval(voucherTimerInterval);
+  currentVoucherToken = null;
+  document.getElementById('b-token-input').value = '';
+  window.history.replaceState({}, '', '/barman.html');
+  showBarman('idle');
+}
+
+init();
+</script>
+</body>
+</html>

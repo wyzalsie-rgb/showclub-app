@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selekcjoner — ShowClub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--gold:#c59a69;--bg:#000;--card:#1c1c1e;--muted:#9a9a9a;--success:#4ade80;--danger:#f87171;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;}
+.wrap{width:100%;max-width:420px;}
+.spinner{width:48px;height:48px;border:3px solid #222;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.door-header{text-align:center;margin-bottom:2rem;}
+.door-header img{height:2rem;filter:brightness(10);margin-bottom:.5rem;display:block;margin-left:auto;margin-right:auto;}
+.club-name{color:var(--gold);font-size:1.1rem;font-weight:800;}
+.door-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(197,154,105,.1);border:1px solid rgba(197,154,105,.3);border-radius:20px;padding:.3rem .8rem;font-size:.72rem;font-weight:700;color:var(--gold);margin-top:.4rem;}
+.result-box{border-radius:24px;padding:2rem;text-align:center;margin-bottom:1.5rem;}
+.result-icon{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:2.8rem;}
+.result-box h2{font-size:1.6rem;font-weight:800;margin-bottom:.5rem;}
+.result-box p{font-size:.9rem;line-height:1.6;}
+.box-active{background:rgba(74,222,128,.05);border:2px solid rgba(74,222,128,.3);}
+.icon-active{background:rgba(74,222,128,.1);color:var(--success);}
+.box-danger{background:rgba(248,113,113,.05);border:2px solid rgba(248,113,113,.3);}
+.icon-danger{background:rgba(248,113,113,.1);color:var(--danger);}
+.box-warn{background:rgba(251,191,36,.05);border:2px solid rgba(251,191,36,.3);}
+.icon-warn{background:rgba(251,191,36,.1);color:#fbbf24;}
+.box-pending{background:rgba(197,154,105,.05);border:2px solid rgba(197,154,105,.3);}
+.icon-pending{background:rgba(197,154,105,.1);color:var(--gold);}
+.user-card{background:var(--card);border:1px solid #333;border-radius:16px;padding:1.2rem;display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;}
+.user-avatar{width:52px;height:52px;border-radius:50%;background:rgba(197,154,105,.2);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;color:var(--gold);flex-shrink:0;}
+.user-name{font-size:1.1rem;font-weight:800;}
+.user-sub{font-size:.78rem;color:var(--muted);margin-top:.2rem;}
+.timer-display{font-size:3rem;font-weight:800;letter-spacing:-2px;margin:1rem 0 .5rem;}
+.progress-track{height:8px;background:#222;border-radius:4px;overflow:hidden;margin-bottom:1.5rem;}
+.progress-fill{height:100%;border-radius:4px;transition:width .5s linear;}
+.btn-admit{width:100%;background:var(--success);color:#000;border:none;border-radius:16px;padding:1.2rem;font-size:1.1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem;transition:opacity .2s;}
+.btn-admit:hover{opacity:.9;}
+.btn-admit:disabled{opacity:.4;cursor:not-allowed;}
+.btn-reject{width:100%;background:transparent;color:var(--danger);border:1.5px solid rgba(248,113,113,.4);border-radius:16px;padding:1rem;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:.7rem;transition:all .2s;}
+.btn-reject:hover{background:rgba(248,113,113,.1);}
+.btn-secondary{display:block;text-align:center;margin-top:1rem;color:var(--muted);font-size:.85rem;text-decoration:none;border:1px solid #333;border-radius:10px;padding:.65rem 1.2rem;cursor:pointer;background:none;width:100%;}
+.btn-secondary:hover{color:#fff;border-color:#555;}
+.pin-row{display:flex;gap:.6rem;justify-content:center;margin-bottom:1rem;}
+.pin-d{width:54px;height:62px;background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:14px;color:#fff;font-size:1.8rem;font-weight:800;text-align:center;outline:none;font-family:inherit;}
+.pin-d:focus{border-color:var(--gold);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div id="door-login">
+    <div class="door-header">
+      <img id="dl-logo" src="" onerror="this.style.display='none'">
+      <div class="club-name" id="dl-clubname">ShowClub</div>
+      <div class="door-badge"><i class="fas fa-shield-halved"></i> Panel selekcjonera</div>
+    </div>
+    <p style="color:var(--muted);font-size:.85rem;text-align:center;margin-bottom:1.5rem">Wpisz PIN aby uzyskać dostęp</p>
+    <div class="pin-row">
+      <input class="pin-d" id="dp0" type="password" inputmode="numeric" maxlength="1" oninput="doorPin(this,0)">
+      <input class="pin-d" id="dp1" type="password" inputmode="numeric" maxlength="1" oninput="doorPin(this,1)">
+      <input class="pin-d" id="dp2" type="password" inputmode="numeric" maxlength="1" oninput="doorPin(this,2)">
+      <input class="pin-d" id="dp3" type="password" inputmode="numeric" maxlength="1" oninput="doorPin(this,3)">
+    </div>
+    <div id="door-pin-error" style="display:none;color:var(--danger);font-size:.8rem;text-align:center;margin-bottom:.8rem">Nieprawidłowy PIN</div>
+    <button onclick="checkDoorPin()" style="width:100%;background:var(--gold);color:#000;border:none;border-radius:14px;padding:1rem;font-weight:800;font-size:1rem;cursor:pointer">
+      Zaloguj się
+    </button>
+    <div style="margin-top:1rem;text-align:center">
+      <a href="/" style="color:var(--muted);font-size:.78rem;text-decoration:none">← Wróć do aplikacji</a>
+    </div>
+  </div>
+
+  <!-- GŁÓWNY PANEL -->
+  <div id="door-main" style="display:none">
+    <div class="door-header">
+      <img id="dm-logo" src="" onerror="this.style.display='none'">
+      <div class="club-name" id="dm-clubname">ShowClub</div>
+      <div class="door-badge"><i class="fas fa-shield-halved"></i> Panel selekcjonera</div>
+    </div>
+
+    <div id="d-loading" style="text-align:center;display:none">
+      <div class="spinner"></div>
+      <p style="color:var(--muted)">Sprawdzam wejściówkę...</p>
+    </div>
+
+    <!-- AKTYWNA -->
+    <div id="d-active" style="display:none">
+      <div class="user-card">
+        <div class="user-avatar" id="d-avatar">?</div>
+        <div>
+          <div class="user-name" id="d-name"></div>
+          <div class="user-sub">Wejściówka aktywna</div>
+        </div>
+      </div>
+      <div class="result-box box-active">
+        <p style="color:var(--success);font-size:.85rem;font-weight:700;margin-bottom:.5rem"><i class="fas fa-check-circle"></i> WEJŚCIÓWKA WAŻNA</p>
+        <div class="timer-display" id="d-timer" style="color:var(--success)">--:--</div>
+        <div class="progress-track"><div class="progress-fill" id="d-progress" style="background:var(--success)"></div></div>
+      </div>
+      <button class="btn-admit" id="d-admit-btn" onclick="admitGuest()">
+        <i class="fas fa-door-open"></i> WPUŚĆ GOŚCIA
+      </button>
+      <button class="btn-reject" onclick="rejectGuest()">
+        <i class="fas fa-ban"></i> Odmów wejścia
+      </button>
+    </div>
+
+    <!-- PENDING -->
+    <div id="d-pending" style="display:none">
+      <div class="result-box box-pending">
+        <div class="result-icon icon-pending"><i class="fas fa-clock"></i></div>
+        <h2 style="color:var(--gold)">Nieaktywowana</h2>
+        <p style="color:var(--muted)">Gość nie aktywował jeszcze wejściówki. Poproś go o kliknięcie przycisku na swoim telefonie.</p>
+      </div>
+      <button class="btn-secondary" onclick="resetDoor()"><i class="fas fa-arrow-left"></i> Skanuj kolejną</button>
+    </div>
+
+    <!-- WYGASŁA -->
+    <div id="d-expired" style="display:none">
+      <div class="result-box box-danger">
+        <div class="result-icon icon-danger"><i class="fas fa-hourglass-end"></i></div>
+        <h2 style="color:var(--danger)">Wejściówka wygasła</h2>
+        <p style="color:var(--muted)">Czas na wejście minął. Wejściówka jest nieważna.</p>
+      </div>
+      <button class="btn-secondary" onclick="resetDoor()"><i class="fas fa-arrow-left"></i> Skanuj kolejną</button>
+    </div>
+
+    <!-- JUŻ WPUSZCZONY -->
+    <div id="d-admitted" style="display:none">
+      <div class="result-box box-warn">
+        <div class="result-icon icon-warn"><i class="fas fa-triangle-exclamation"></i></div>
+        <h2 style="color:#fbbf24">Już wpuszczony</h2>
+        <p style="color:var(--muted)">Ta wejściówka została już wykorzystana.</p>
+      </div>
+      <button class="btn-secondary" onclick="resetDoor()"><i class="fas fa-arrow-left"></i> Skanuj kolejną</button>
+    </div>
+
+    <!-- SUKCES -->
+    <div id="d-success" style="display:none">
+      <div class="result-box box-active">
+        <div class="result-icon icon-active"><i class="fas fa-check-double"></i></div>
+        <h2 style="color:var(--success)">Wpuszczono!</h2>
+        <p style="color:var(--muted)" id="d-success-name"></p>
+      </div>
+      <button class="btn-secondary" onclick="resetDoor()"><i class="fas fa-redo"></i> Skanuj kolejną wejściówkę</button>
+    </div>
+
+    <!-- BŁĄD -->
+    <div id="d-error" style="display:none">
+      <div class="result-box box-danger">
+        <div class="result-icon icon-danger"><i class="fas fa-ban"></i></div>
+        <h2 style="color:var(--danger)">Błąd</h2>
+        <p style="color:var(--muted)" id="d-error-msg"></p>
+      </div>
+      <button class="btn-secondary" onclick="resetDoor()"><i class="fas fa-arrow-left"></i> Wróć</button>
+    </div>
+
+    <!-- IDLE -->
+    <div id="d-idle">
+      <div class="result-box box-pending" style="text-align:center">
+        <div class="result-icon icon-pending" style="margin-bottom:1rem"><i class="fas fa-qrcode"></i></div>
+        <h2 style="color:var(--gold);margin-bottom:.5rem">Gotowy do skanowania</h2>
+        <p style="color:var(--muted);font-size:.85rem">Zeskanuj kod QR z telefonu gościa lub wklej token ręcznie.</p>
+      </div>
+      <div style="display:flex;gap:.5rem;margin-top:.5rem">
+        <input id="manual-token" type="text" placeholder="Wklej token lub link..."
+          style="flex:1;background:#1a1a1a;border:1.5px solid #2e2e2e;border-radius:12px;padding:.8rem 1rem;color:#fff;font-size:.85rem;font-family:inherit;outline:none">
+        <button onclick="loadManualToken()" style="background:var(--gold);color:#000;border:none;border-radius:12px;padding:.8rem 1.2rem;font-weight:700;cursor:pointer;white-space:nowrap">
+          <i class="fas fa-search"></i> Sprawdź
+        </button>
+      </div>
+      <div style="margin-top:1rem;text-align:center">
+        <a href="/" style="color:var(--muted);font-size:.78rem;text-decoration:none">← Wróć do aplikacji</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let CFG = {};
+let currentToken = '';
+let doorTimerInterval = null;
+
+async function init() {
+  const r = await fetch('/api/config');
+  CFG = await r.json();
+  const g = CFG.colorGold || '#c59a69';
+  document.documentElement.style.setProperty('--gold', g);
+  if (CFG.logoPath) {
+    document.getElementById('dl-logo').src = CFG.logoPath;
+    document.getElementById('dm-logo').src = CFG.logoPath;
+  }
+  document.getElementById('dl-clubname').textContent = CFG.clubName || 'ShowClub';
+  document.getElementById('dm-clubname').textContent = CFG.clubName || 'ShowClub';
+
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('token');
+  if (token) sessionStorage.setItem('pendingToken', token);
+
+  if (sessionStorage.getItem('doorAuth') === 'ok') {
+    document.getElementById('door-login').style.display = 'none';
+    document.getElementById('door-main').style.display = 'block';
+    const pending = sessionStorage.getItem('pendingToken');
+    if (pending) { sessionStorage.removeItem('pendingToken'); loadToken(pending); }
+  }
+}
+
+function doorPin(el, idx) {
+  el.value = el.value.replace(/\D/,'').slice(-1);
+  if (el.value && idx < 3) document.getElementById('dp'+(idx+1)).focus();
+  if (idx === 3 && el.value) checkDoorPin();
+}
+
+async function checkDoorPin() {
+  const pin = [0,1,2,3].map(i => document.getElementById('dp'+i).value).join('');
+  const validPin = CFG.doorPin || CFG.adminPin;
+  if (pin === validPin || pin === CFG.adminPin) {
+    sessionStorage.setItem('doorAuth','ok');
+    document.getElementById('door-login').style.display = 'none';
+    document.getElementById('door-main').style.display = 'block';
+    document.getElementById('door-pin-error').style.display = 'none';
+    const pending = sessionStorage.getItem('pendingToken');
+    if (pending) { sessionStorage.removeItem('pendingToken'); loadToken(pending); }
+  } else {
+    document.getElementById('door-pin-error').style.display = 'block';
+    [0,1,2,3].forEach(i => document.getElementById('dp'+i).value = '');
+    document.getElementById('dp0').focus();
+  }
+}
+
+function loadManualToken() {
+  const val = document.getElementById('manual-token').value.trim();
+  if (!val) return;
+  let token = val;
+  if (val.includes('token=')) {
+    const u = new URL(val.includes('http') ? val : 'http://x.com?' + val);
+    token = u.searchParams.get('token') || val;
+  } else if (val.includes('/door.html')) {
+    const u = new URL(val);
+    token = u.searchParams.get('token') || val;
+  }
+  loadToken(token);
+}
+
+async function loadToken(token) {
+  currentToken = token;
+  showDoor('loading');
+  try {
+    const r = await fetch(`/api/ticket/door/${token}`);
+    const data = await r.json();
+    if (!data.ok) { showDoor('error'); document.getElementById('d-error-msg').textContent = data.error; return; }
+    let avatar = null;
+    try {
+      const ur = await fetch(`/api/ticket/by-token/${token}`);
+      const ud = await ur.json();
+      if (ud.ok && ud.user) avatar = ud.user.avatar;
+    } catch(e) {}
+    if (data.status === 'active') {
+      document.getElementById('d-name').textContent = data.name;
+      const initials = data.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      const avatarEl = document.getElementById('d-avatar');
+      if (avatar) {
+        avatarEl.innerHTML = `<img src="${avatar}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)" alt="">`;
+      } else {
+        avatarEl.textContent = initials;
+      }
+      showDoor('active');
+      startDoorTimer(data.remaining, data.total);
+    } else if (data.status === 'pending') {
+      showDoor('pending');
+    } else if (data.status === 'expired') {
+      showDoor('expired');
+    } else if (data.status === 'admitted') {
+      showDoor('admitted');
+    }
+  } catch(e) {
+    showDoor('error');
+    document.getElementById('d-error-msg').textContent = 'Błąd połączenia z serwerem.';
+  }
+}
+
+function startDoorTimer(remaining, total) {
+  clearInterval(doorTimerInterval);
+  updateDoorTimer(remaining, total);
+  doorTimerInterval = setInterval(() => {
+    remaining--;
+    updateDoorTimer(remaining, total);
+    if (remaining <= 0) { clearInterval(doorTimerInterval); showDoor('expired'); }
+  }, 1000);
+}
+
+function updateDoorTimer(remaining, total) {
+  const m = Math.floor(Math.max(0,remaining)/60);
+  const s = Math.max(0,remaining)%60;
+  document.getElementById('d-timer').textContent = (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  const pct = Math.max(0, remaining/total*100);
+  const prog = document.getElementById('d-progress');
+  prog.style.width = pct + '%';
+  const timer = document.getElementById('d-timer');
+  if (remaining < 60) { prog.style.background='var(--danger)'; timer.style.color='var(--danger)'; }
+  else if (remaining < 180) { prog.style.background='#fbbf24'; timer.style.color='#fbbf24'; }
+  else { prog.style.background='var(--success)'; timer.style.color='var(--success)'; }
+}
+
+async function admitGuest() {
+  const btn = document.getElementById('d-admit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Zatwierdzam...';
+  clearInterval(doorTimerInterval);
+  try {
+    const r = await fetch(`/api/ticket/admit/${currentToken}`, { method: 'POST' });
+    const data = await r.json();
+    if (data.ok) {
+      showDoor('success');
+      document.getElementById('d-success-name').textContent = `${data.name} został wpuszczony do klubu.`;
+    } else if (data.alreadyAdmitted) {
+      showDoor('admitted');
+    } else {
+      showDoor('error');
+      document.getElementById('d-error-msg').textContent = data.error;
+    }
+  } catch(e) {
+    showDoor('error');
+    document.getElementById('d-error-msg').textContent = 'Błąd połączenia.';
+  }
+}
+
+function rejectGuest() {
+  if (confirm('Odmówić wejścia temu gościowi?')) resetDoor();
+}
+
+function showDoor(screen) {
+  ['loading','active','pending','expired','admitted','success','error','idle'].forEach(s => {
+    const el = document.getElementById('d-' + s);
+    if (el) el.style.display = s === screen ? 'block' : 'none';
+  });
+}
+
+function resetDoor() {
+  clearInterval(doorTimerInterval);
+  currentToken = '';
+  window.history.replaceState({}, '', '/door.html');
+  document.getElementById('manual-token').value = '';
+  const btn = document.getElementById('d-admit-btn');
+  if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-door-open"></i> WPUŚĆ GOŚCIA'; }
+  showDoor('idle');
+}
+
+init();
+</script>
+</body>
+</html>
